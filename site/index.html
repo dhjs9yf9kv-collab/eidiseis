@@ -96,11 +96,14 @@ a{color:inherit}
 .empty .big{font:800 120px/.9 "Sofia Sans Condensed",sans-serif;color:var(--acc);margin:0 0 10px}
 #menu,#scrim{display:none}
 #addsrc{margin-top:4px}
+.btn.save{font-size:22px;padding:0 12px;color:#e0a400}
 .btn.save.on{border-color:#f5c04a;background:color-mix(in srgb,#f5c04a 18%,var(--bg))}
 .it .star{color:#e0a400}
 dialog{border:0;border-radius:16px;padding:0;width:min(440px,calc(100vw - 32px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
 dialog::backdrop{background:#0009}
-#addform,#rmform{padding:22px;display:grid;gap:14px}
+#addform,#rmform,#syncform{padding:22px;display:grid;gap:14px}
+#syncform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}#syncform p,#syncform ol{margin:0}#syncform .note{font-size:14px;color:var(--mute)}#syncform ol{padding-inline-start:20px}#syncform a{color:var(--acc)}#syncform label{display:grid;gap:6px;font-weight:600;font-size:15px}#tokin{height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg)}#syncform .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#syncdot.on{background:#5fd38a}#syncdot.err{background:#ff4a1c}
 #rmform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}#rmform p{margin:0}#rmform .note{font-size:14px;color:var(--mute)}#rmform .row{display:flex;gap:8px;justify-content:flex-end}
 #rmsrc[hidden]{display:none}
 #addform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}
@@ -136,6 +139,7 @@ dialog::backdrop{background:#0009}
 <div id="app">
   <nav id="side">
     <div id="brand"><h1>Ειδή<span>σεις</span></h1><p>Τα sites από τους σελιδοδείκτες σου</p></div>
+    <button class="src" id="syncbtn"><span class="dot" id="syncdot"></span><span class="n">⇅ Συγχρονισμός Read Later</span></button>
     <button class="src" id="addsrc"><span class="dot" style="background:var(--acc)"></span><span class="n">+ Προσθήκη site</span></button>
     <div id="srcs"></div>
   </nav>
@@ -171,6 +175,16 @@ dialog::backdrop{background:#0009}
     <div class="row"><button type="button" class="btn" id="rmcancel">Άκυρο</button><button class="btn pri">Αφαίρεση</button></div>
   </form>
 </dialog>
+<dialog id="syncdlg">
+  <form id="syncform">
+    <h2>Συγχρονισμός</h2>
+    <p class="note">Η λίστα Read Later συγχρονίζεται μέσω του GitHub σου, σε ένα ιδιωτικό αρχείο (secret gist). Χρειάζεται ένα «κλειδί» που φτιάχνεις μία φορά και το βάζεις σε κάθε συσκευή.</p>
+    <ol class="note"><li><a id="tokenlink" target="_blank" rel="noopener">Φτιάξε το κλειδί εδώ ↗</a>: κάτω-κάτω πάτα <b>Generate token</b> και αντίγραψέ το.</li><li>Επικόλλησέ το εδώ και πάτα «Σύνδεση». Κάνε το ίδιο στο Mac.</li></ol>
+    <label>Κλειδί GitHub<input id="tokin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_…"></label>
+    <p class="note" id="syncmsg"></p>
+    <div class="row"><button type="button" class="btn" id="syncout">Αποσύνδεση</button><button type="button" class="btn" id="syncclose">Κλείσιμο</button><button class="btn pri" id="syncgo">Σύνδεση</button></div>
+  </form>
+</dialog>
 <script src="purify.min.js"></script>
 <script>
 {
@@ -179,7 +193,7 @@ const $=s=>document.querySelector(s);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const okUrl=u=>/^https?:\/\//i.test(u||'');
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let saved=new Map(ls.get('saved',[]).map(o=>[o.id,o])),hidden=new Set(ls.get('hidden',[])),readSet=new Set(ls.get('read',[])),closed=new Set(ls.get('closed',['blog','other']));
+let tomb=ls.get('savedDel',{}),saved=new Map(ls.get('saved',[]).map(o=>[o.id,o])),hidden=new Set(ls.get('hidden',[])),readSet=new Set(ls.get('read',[])),closed=new Set(ls.get('closed',['blog','other']));
 let S=[],SM={},items=[],IM=new Map(),cur=location.hash.slice(1)||'all',sel=null,updated=0;
 const content={};
 const sname=i=>SM[i.s]?.name||i.sn||'';
@@ -191,7 +205,7 @@ async function loadData(){
     S=j.sources.filter(s=>!hidden.has(s.id));SM=Object.fromEntries(S.map(s=>[s.id,s]));items=j.items.filter(i=>SM[i.s]);updated=j.updated;
     IM=new Map(items.map(i=>[i.id,i]));for(const o of saved.values())if(!IM.has(o.id))IM.set(o.id,o);for(const k in content)delete content[k];
     $('#status').textContent=(navigator.onLine?'Ενημέρωση ':'Εκτός σύνδεσης · ')+when(updated);
-    if(navigator.onLine)setTimeout(saveOffline,1500);
+    if(navigator.onLine){setTimeout(saveOffline,1500);if(ghTok)sync().catch(()=>{})}
   }catch(e){$('#status').textContent='Εκτός σύνδεσης';}
   renderAll();
 }
@@ -213,7 +227,7 @@ const fmt=d=>{if(!d)return'';const m=(Date.now()-d)/6e4;if(m<60)return Math.max(
 const unreadOf=f=>items.filter(i=>f(i)&&!readSet.has(i.id)).length;
 
 function renderSide(){
-  $('#srcs').innerHTML=`<button class="src${cur==='saved'?' on':''}" data-s="saved"><span class="dot" style="background:#f5c04a"></span><span class="n">★ Αποθηκευμένα</span><span class="c">${saved.size||''}</span></button>`+Object.entries(G).map(([g,t])=>{
+  $('#srcs').innerHTML=`<button class="src${cur==='saved'?' on':''}" data-s="saved"><span class="dot" style="background:#f5c04a"></span><span class="n">★ Read Later</span><span class="c">${saved.size||''}</span></button>`+Object.entries(G).map(([g,t])=>{
     const ss=S.filter(s=>s.group===g);if(!ss.length)return'';
     const all=g==='news'?`<button class="src${cur==='all'?' on':''}" data-s="all"><span class="dot"></span><span class="n">Όλα τα άρθρα</span><span class="c">${unreadOf(i=>SM[i.s]?.group!=='blog')||''}</span></button>`
       :g!=='other'?`<button class="src${cur==='g-'+g?' on':''}" data-s="g-${g}"><span class="dot"></span><span class="n">Όλα: ${esc(t)}</span><span class="c">${unreadOf(i=>SM[i.s]?.group===g)||''}</span></button>`:'';
@@ -232,10 +246,10 @@ function visible(){
 function renderList(){
   const s=SM[cur];
   $('#rmsrc').hidden=!(SM[cur]&&SM[cur].ok!==null);
-  $('#title').textContent=cur==='saved'?'Αποθηκευμένα':cur==='all'?'Όλα τα άρθρα':cur.startsWith('g-')?G[cur.slice(2)]:s?.name||'Όλα τα άρθρα';
+  $('#title').textContent=cur==='saved'?'Read Later':cur==='all'?'Όλα τα άρθρα':cur.startsWith('g-')?G[cur.slice(2)]:s?.name||'Όλα τα άρθρα';
   const it=visible();
   $('#items').innerHTML=it.length?it.map(i=>`<button class="it${readSet.has(i.id)?' read':''}${sel===i?' sel':''}" data-i="${esc(i.id)}"><span><div class="m"><b>${esc(sname(i))}</b><span>${fmt(i.d)}</span>${saved.has(i.id)?'<span class="star">★</span>':''}</div><h3>${esc(i.t)}</h3>${i.x?`<p>${esc(i.x)}</p>`:''}</span>${okUrl(i.img)?`<img src="${esc(i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</button>`).join('')
-    :`<div class="empty">${cur==='saved'?'Δεν έχεις αποθηκεύσει άρθρα ακόμα. Μέσα σε ένα άρθρο πάτα «☆ Αποθήκευση».':s&&s.ok===false?`Δεν βρέθηκε ροή RSS για αυτό το site. <a href="${esc(s.url)}" target="_blank" rel="noopener">Άνοιγμα στο site ↗</a>`:'Κανένα άρθρο.'}</div>`;
+    :`<div class="empty">${cur==='saved'?'Η λίστα Read Later είναι άδεια. Μέσα σε ένα άρθρο πάτα το ☆.':s&&s.ok===false?`Δεν βρέθηκε ροή RSS για αυτό το site. <a href="${esc(s.url)}" target="_blank" rel="noopener">Άνοιγμα στο site ↗</a>`:'Κανένα άρθρο.'}</div>`;
   observeList();
 }
 const listObs=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting&&e.rootBounds&&e.boundingClientRect.bottom<=e.rootBounds.top+1)markRead(e.target.dataset.i)}},{root:$('#items')});
@@ -262,7 +276,7 @@ function setCurrent(i){
 }
 function articleEl(i){
   const sec=document.createElement('article');sec.className='post';sec.dataset.i=i.id;
-  sec.innerHTML=`<div class="m"><b>${esc(sname(i))}</b> · ${i.d?esc(new Date(i.d).toLocaleString('el-GR',{dateStyle:'long',timeStyle:'short'})):''}</div><h1>${esc(i.t)}</h1>${okUrl(i.img)?`<img class="hero" src="${esc(i.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div class="acts">${okUrl(i.l)?`<a class="btn pri" href="${esc(i.l)}" target="_blank" rel="noopener">Άνοιγμα στο site ↗</a>`:''}<button class="btn save${saved.has(i.id)?' on':''}" data-save="${esc(i.id)}">${saved.has(i.id)?'★ Αποθηκευμένο':'☆ Αποθήκευση'}</button><button class="btn share" data-share="${esc(i.id)}">Κοινοποίηση</button></div><div class="body"><p style="color:var(--mute)">Φόρτωση…</p></div>`;
+  sec.innerHTML=`<div class="m"><b>${esc(sname(i))}</b> · ${i.d?esc(new Date(i.d).toLocaleString('el-GR',{dateStyle:'long',timeStyle:'short'})):''}</div><h1>${esc(i.t)}</h1>${okUrl(i.img)?`<img class="hero" src="${esc(i.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div class="acts">${okUrl(i.l)?`<a class="btn pri" href="${esc(i.l)}" target="_blank" rel="noopener">Άνοιγμα στο site ↗</a>`:''}<button class="btn save${saved.has(i.id)?' on':''}" data-save="${esc(i.id)}" aria-label="Read Later">${saved.has(i.id)?'★':'☆'}</button><button class="btn share" data-share="${esc(i.id)}">Κοινοποίηση</button></div><div class="body"><p style="color:var(--mute)">Φόρτωση…</p></div>`;
   (saved.get(i.id)?.html?Promise.resolve({[i.id]:saved.get(i.id)}):getContent(i.s)).then(m=>{
     const c=m[i.id];const b=sec.querySelector('.body');
     b.replaceChildren(c?.html?sanitize(c.html):document.createTextNode(i.x||''));
@@ -334,14 +348,62 @@ function openItem(id,push=true){
   trigObs.disconnect();render(i);
   renderSide();
 }
+/* Συγχρονισμός Read Later μέσω ενός secret gist στο GitHub του χρήστη.
+   Κάθε άρθρο έχει χρόνο (at)· οι αφαιρέσεις κρατούνται ως tombstones, ώστε να συγχωνεύονται σωστά από πολλές συσκευές. */
+const GIST_DESC='Ειδήσεις · Read Later',GIST_FILE='readlater.json';
+let ghTok=ls.get('ghToken',''),gistId=ls.get('gistId',''),syncT=0,syncing=false;
+const ghApi=(path,opt={})=>fetch('https://api.github.com'+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+ghTok,Accept:'application/vnd.github+json','Content-Type':'application/json'}});
+function syncDot(st){const d=$('#syncdot');d.classList.toggle('on',st==='on');d.classList.toggle('err',st==='err')}
+async function findGist(){
+  if(gistId)return gistId;
+  for(let page=1;page<=5;page++){const r=await ghApi('/gists?per_page=100&page='+page);if(!r.ok)throw new Error('HTTP '+r.status);const a=await r.json();
+    const g=a.find(g=>g.description===GIST_DESC&&g.files?.[GIST_FILE]);if(g){gistId=g.id;ls.set('gistId',gistId);return gistId}if(a.length<100)break}
+  const r=await ghApi('/gists',{method:'POST',body:JSON.stringify({description:GIST_DESC,public:false,files:{[GIST_FILE]:{content:JSON.stringify({items:[],del:{}})}}})});
+  if(!r.ok)throw new Error('HTTP '+r.status);gistId=(await r.json()).id;ls.set('gistId',gistId);return gistId;
+}
+async function sync(){
+  if(!ghTok||syncing||!navigator.onLine)return;syncing=true;
+  try{
+    const id=await findGist();
+    const r=await ghApi('/gists/'+id);if(r.status===404){gistId='';ls.set('gistId','');throw new Error('gist')}if(!r.ok)throw new Error('HTTP '+r.status);
+    const f=(await r.json()).files?.[GIST_FILE];
+    let remote={items:[],del:{}};try{remote=JSON.parse(f?.truncated?await (await fetch(f.raw_url,{cache:'no-store'})).text():f?.content||'{}')}catch{}
+    remote.items=remote.items||[];remote.del=remote.del||{};
+    const before=JSON.stringify(remote);
+    const del={...remote.del};for(const[k,v]of Object.entries(tomb))if(!(del[k]>=v))del[k]=v;
+    const m=new Map();
+    for(const o of [...remote.items,...saved.values()]){const c=m.get(o.id);if(!c||o.at>c.at)m.set(o.id,o)}
+    for(const[k,v]of Object.entries(del)){const c=m.get(k);if(c&&c.at<=v)m.delete(k);else if(c)delete del[k]}
+    const old=Date.now()-60*864e5;for(const k in del)if(del[k]<old)delete del[k];
+    saved=new Map([...m.values()].map(o=>[o.id,o]));tomb=del;
+    ls.set('saved',[...saved.values()]);ls.set('savedDel',tomb);
+    for(const o of saved.values())if(!IM.has(o.id))IM.set(o.id,o);
+    const out={items:[...saved.values()].sort((a,b)=>b.at-a.at),del};
+    if(JSON.stringify(out)!==before){const w=await ghApi('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{[GIST_FILE]:{content:JSON.stringify(out)}}})});if(!w.ok)throw new Error('HTTP '+w.status)}
+    syncDot('on');renderSide();if(cur==='saved')renderList();
+    for(const b of document.querySelectorAll('[data-save]')){const on=saved.has(b.dataset.save);b.classList.toggle('on',on);b.textContent=on?'★':'☆'}
+    return true;
+  }catch(e){syncDot('err');throw e}finally{syncing=false}
+}
+function syncSoon(){clearTimeout(syncT);syncT=setTimeout(()=>sync().catch(()=>{}),1500)}
+$('#tokenlink').href='https://github.com/settings/tokens/new?scopes=gist&description='+encodeURIComponent('Ειδήσεις Read Later');
+$('#syncbtn').addEventListener('click',()=>{document.body.classList.remove('menu');$('#tokin').value='';$('#syncmsg').textContent=ghTok?'Συνδεδεμένο ✓ Η λίστα συγχρονίζεται.':'';$('#syncout').hidden=!ghTok;$('#syncdlg').showModal()});
+$('#syncclose').addEventListener('click',()=>$('#syncdlg').close());
+$('#syncout').addEventListener('click',()=>{ghTok='';gistId='';ls.set('ghToken','');ls.set('gistId','');syncDot('');$('#syncmsg').textContent='Αποσυνδέθηκε. Η λίστα μένει σε αυτή τη συσκευή.';$('#syncout').hidden=true});
+$('#syncform').addEventListener('submit',async e=>{e.preventDefault();const v=$('#tokin').value.trim();if(!v)return;
+  $('#syncmsg').textContent='Σύνδεση…';const prev=ghTok;ghTok=v;
+  try{const r=await ghApi('/user');if(!r.ok)throw new Error('auth');ls.set('ghToken',ghTok);await sync();$('#syncmsg').textContent='Συνδέθηκε ✓ Η λίστα συγχρονίστηκε.';$('#syncout').hidden=false;$('#tokin').value='';setTimeout(()=>$('#syncdlg').close(),1500)}
+  catch(err){ghTok=prev;$('#syncmsg').textContent=err.message==='auth'?'Το κλειδί δεν δούλεψε. Έλεγξε ότι το αντέγραψες ολόκληρο και ότι έχει τσεκαρισμένο το «gist».':'Δεν ολοκληρώθηκε ο συγχρονισμός ('+err.message+'). Δοκίμασε ξανά.'}
+});
 /* Αποθηκευμένα: κρατούνται σε αυτή τη συσκευή μαζί με το κείμενό τους, ακόμα κι όταν φύγουν από τη ροή. */
 async function toggleSave(id){
   const i=IM.get(id);if(!i)return;
-  if(saved.has(id))saved.delete(id);
+  if(saved.has(id)){saved.delete(id);tomb[id]=Date.now();ls.set('savedDel',tomb)}
   else{const c=(await getContent(i.s).catch(()=>({})))[id]||saved.get(id)||{};
+    delete tomb[id];ls.set('savedDel',tomb);
     saved.set(id,{id:i.id,s:i.s,sn:sname(i),t:i.t,l:i.l,d:i.d,x:i.x,img:i.img,html:c.html||'',full:c.full||0,at:Date.now()})}
-  ls.set('saved',[...saved.values()]);
-  for(const b of document.querySelectorAll(`[data-save="${CSS.escape(id)}"]`)){const on=saved.has(id);b.classList.toggle('on',on);b.textContent=on?'★ Αποθηκευμένο':'☆ Αποθήκευση'}
+  ls.set('saved',[...saved.values()]);syncSoon();
+  for(const b of document.querySelectorAll(`[data-save="${CSS.escape(id)}"]`)){const on=saved.has(id);b.classList.toggle('on',on);b.textContent=on?'★':'☆'}
   renderSide();if(cur==='saved')renderList();else{const el=document.querySelector(`.it[data-i="${CSS.escape(id)}"] .m`);if(el){el.querySelector('.star')?.remove();if(saved.has(id))el.insertAdjacentHTML('beforeend','<span class="star">★</span>')}}
 }
 function step(d){const L=chain.length?chainList:visible();const k=L.indexOf(sel);const n=L[k+d];if(!n)return;if(chain.length&&document.body.classList.contains('reading'))goTo(n,d);else openItem(n.id,false)}
