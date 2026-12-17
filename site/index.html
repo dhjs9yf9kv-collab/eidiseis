@@ -58,7 +58,7 @@ a{color:inherit}
 .it p{margin:5px 0 0;font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .it img{width:76px;height:76px;object-fit:cover;border-radius:8px;background:var(--line)}
 .it.read img{opacity:.55}
-#read{overflow-y:auto;height:100dvh;-webkit-overflow-scrolling:touch}
+#read{overflow-y:auto;overflow-x:hidden;height:100dvh;-webkit-overflow-scrolling:touch}
 #rbar{display:none}
 #art{max-width:720px;margin:0 auto;padding:48px 32px calc(80px + var(--sb))}
 #art .m{font-size:14px;color:var(--mute);margin-bottom:12px}
@@ -280,9 +280,16 @@ function render(i){
   if(pc){const bar=$('#rbar'),bh=bar&&getComputedStyle(bar).display!=='none'?bar.offsetHeight:0;rd.scrollTop=$('#art article').getBoundingClientRect().top-rd.getBoundingClientRect().top-bh-12}
   scrolled=false;
 }
-async function goTo(n,dir){
+async function goTo(n,dir,side=false){
   if(busy)return;busy=true;
-  const art=$('#art');
+  const art=$('#art'),W=innerWidth;
+  if(side){ /* οριζόντια μετάβαση: το άρθρο φεύγει στο πλάι και το νέο μπαίνει από την άλλη μεριά */
+    if(!reduce.matches){art.style.transition='transform .22s ease,opacity .22s ease';art.style.transform=`translateX(${dir>0?-W:W}px)`;art.style.opacity='0';await sleep(220)}
+    sel=null;setCurrent(n);scrolled=false;trigObs.disconnect();render(n);
+    if(!reduce.matches){art.style.transition='none';art.style.transform=`translateX(${dir>0?W*.6:-W*.6}px)`;art.offsetWidth;art.style.transition='transform .26s ease,opacity .26s ease';art.style.transform='';art.style.opacity='';await sleep(270)}
+    art.style.transition='';art.style.transform='';art.style.opacity='';
+    busy=false;return;
+  }
   if(!reduce.matches){art.classList.add(dir>0?'out-up':'out-down');await sleep(260)}
   sel=null;setCurrent(n);scrolled=false;
   trigObs.disconnect();render(n);
@@ -351,9 +358,33 @@ $('#addform').addEventListener('submit',e=>{e.preventDefault();
 $('#q').addEventListener('input',renderList);$('#unread').addEventListener('change',renderList);
 document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='j')step(1);else if(e.key==='k')step(-1);else if(e.key==='Escape')closeReader()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-updated>20*60e3)loadData()});
-/* σάρωση από την αριστερή άκρη για επιστροφή */
-let sx=null;$('#read').addEventListener('touchstart',e=>{const x=e.touches[0].clientX;sx=x<30?x:null},{passive:true});
-$('#read').addEventListener('touchend',e=>{if(sx!==null&&e.changedTouches[0].clientX-sx>80)$('#back').click();sx=null},{passive:true});
+/* Σύρσιμο: από την αριστερή άκρη = πίσω στη λίστα, αλλού αριστερά = επόμενο, δεξιά = προηγούμενο. */
+{
+  let x0=0,y0=0,dx=0,lock=null,edge=false;
+  const rd=$('#read'),art=$('#art');
+  rd.addEventListener('touchstart',e=>{if(busy||e.touches.length>1){lock='x';return}
+    const t=e.touches[0];x0=t.clientX;y0=t.clientY;dx=0;lock=null;
+    edge=x0<24;
+    if(e.target.closest('pre,table,.scroll'))lock='x';
+  },{passive:true});
+  rd.addEventListener('touchmove',e=>{if(lock==='x'||lock==='v')return;
+    const t=e.touches[0];dx=t.clientX-x0;const dy=t.clientY-y0;
+    if(!lock){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;lock=Math.abs(dx)>Math.abs(dy)*1.3?'h':'v';if(lock==='v')return}
+    e.preventDefault();
+    if(edge)return;
+    const k=sel?chainList.indexOf(sel):-1,has=dx<0?chainList[k+1]:chainList[k-1];
+    const d=has?dx:dx/4; /* αντίσταση όταν δεν υπάρχει άλλο άρθρο */
+    art.style.transition='none';art.style.transform=`translateX(${d}px)`;art.style.opacity=String(1-Math.min(.5,Math.abs(d)/innerWidth));
+  },{passive:false});
+  rd.addEventListener('touchend',()=>{
+    if(lock!=='h'){lock=null;return}
+    lock=null;
+    if(edge){edge=false;if(dx>80)$('#back').click();return}
+    const k=sel?chainList.indexOf(sel):-1,n=dx<0?chainList[k+1]:chainList[k-1];
+    if(n&&Math.abs(dx)>70)goTo(n,dx<0?1:-1,true);
+    else{art.style.transition='transform .2s ease,opacity .2s ease';art.style.transform='';art.style.opacity='';setTimeout(()=>{art.style.transition=''},220)}
+  },{passive:true});
+}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 if(navigator.serviceWorker?.controller){let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!done){done=true;location.reload()}})}
 loadData();
