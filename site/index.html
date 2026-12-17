@@ -186,10 +186,24 @@ async function loadData(){
     const r=await fetch('feeds.json',{cache:'no-cache'});const j=await r.json();
     S=j.sources.filter(s=>!hidden.has(s.id));SM=Object.fromEntries(S.map(s=>[s.id,s]));items=j.items.filter(i=>SM[i.s]);updated=j.updated;
     IM=new Map(items.map(i=>[i.id,i]));for(const k in content)delete content[k];
-    $('#status').textContent='Ενημέρωση '+when(updated);
-  }catch(e){$('#status').textContent='Χωρίς σύνδεση';}
+    $('#status').textContent=(navigator.onLine?'Ενημέρωση ':'Εκτός σύνδεσης · ')+when(updated);
+    if(navigator.onLine)setTimeout(saveOffline,1500);
+  }catch(e){$('#status').textContent='Εκτός σύνδεσης';}
   renderAll();
 }
+/* Κατεβάζει τα κείμενα όλων των άρθρων, ώστε να διαβάζονται και χωρίς σύνδεση
+   (τα κρατά ο service worker). Οι φωτογραφίες χρειάζονται σύνδεση. */
+let offlineRun=0;
+async function saveOffline(){
+  const run=++offlineRun,ids=[...new Set(items.map(i=>i.s))];let done=0;
+  const q=[...ids];
+  await Promise.all(Array.from({length:4},async()=>{while(q.length&&run===offlineRun){const sid=q.shift();
+    try{const r=await fetch('content/'+sid+'.json',{cache:'no-cache'});if(r.ok){const j=await r.json();content[sid]=Promise.resolve(j)}}catch{}
+    done++;}}));
+  if(run===offlineRun&&done===ids.length)$('#status').textContent='Ενημέρωση '+when(updated)+' · διαθέσιμα offline';
+}
+addEventListener('online',()=>loadData());
+addEventListener('offline',()=>{$('#status').textContent='Εκτός σύνδεσης · '+when(updated)});
 const when=d=>{const m=(Date.now()-d)/6e4;if(m<1)return'μόλις τώρα';if(m<60)return'πριν '+(m|0)+' λεπτά';if(m<1440)return'πριν '+(m/60|0)+' ώρ.';return new Date(d).toLocaleString('el-GR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
 const fmt=d=>{if(!d)return'';const m=(Date.now()-d)/6e4;if(m<60)return Math.max(1,m|0)+'′';if(m<1440)return(m/60|0)+' ώρ.';return new Date(d).toLocaleDateString('el-GR',{day:'numeric',month:'short'})};
 const unreadOf=f=>items.filter(i=>f(i)&&!readSet.has(i.id)).length;
