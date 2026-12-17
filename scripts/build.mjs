@@ -11,6 +11,7 @@ const OUT = path.join(ROOT, '_site');
 const PREV = process.env.PAGES_URL || ''; // διεύθυνση της προηγούμενης έκδοσης, για να μην ξαναφέρνουμε πλήρη κείμενα
 const PER_SOURCE = 25;
 const MAX_FULLTEXT = Number(process.env.MAX_FULLTEXT || 200);
+const RUN = Date.now();
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15';
 
 const sources = JSON.parse(await fs.readFile(path.join(ROOT, 'sources.json'), 'utf8'));
@@ -85,13 +86,39 @@ const meta = [];
 const items = [];
 const content = {}; // id πηγής -> { id άρθρου: html }
 let prevFeedMap = {};
-try { prevFeedMap = (await (await fetch(PREV + 'feeds.json')).json()).feedMap || {}; } catch {}
+const prevDates = new Map();
+try {
+  const prev = await (await fetch(PREV + 'feeds.json')).json();
+  prevFeedMap = prev.feedMap || {};
+  for (const i of prev.items || []) prevDates.set(i.id, i.d);
+} catch {}
+
+// Για sites χωρίς RSS (π.χ. News 24/7): παίρνουμε τους τίτλους από την αρχική σελίδα.
+async function scrape(s) {
+  try {
+    const { txt, url } = await get(s.url);
+    const host = new URL(url).hostname.replace(/^www\./, '');
+    const dom = new JSDOM(txt, { url, virtualConsole: vc });
+    const seen = new Set(), out = [];
+    for (const a of dom.window.document.querySelectorAll('a[href]')) {
+      let u; try { u = new URL(a.href); } catch { continue; }
+      u.hash = '';
+      const t = (a.textContent || '').replace(/\s+/g, ' ').trim();
+      if (u.hostname.replace(/^www\./, '') !== host || t.length < 35 || t.length > 220 || u.pathname.split('/').filter(Boolean).length < 2 || seen.has(u.href)) continue;
+      seen.add(u.href);
+      out.push({ title: t, link: u.href });
+      if (out.length >= PER_SOURCE) break;
+    }
+    dom.window.close();
+    return out.length >= 5 ? { items: out, scraped: true } : null;
+  } catch { return null; }
+}
 const feedMap = {};
 
 await pool(sources.filter((s) => s.feeds), 8, async (s) => {
   const tried = new Set();
   let feed = null, used = null;
-  for (const u of [prevFeedMap[s.id], ...s.feeds].filter(Boolean)) {
+  for (const u of [prevFeedMap[s.id] !== 'scrape' && prevFeedMap[s.id], ...s.feeds].filter(Boolean)) {
     if (tried.has(u)) continue; tried.add(u);
     if ((feed = await tryFeed(u))) { used = u; break; }
   }
@@ -99,6 +126,7 @@ await pool(sources.filter((s) => s.feeds), 8, async (s) => {
     if (tried.has(u)) continue; tried.add(u);
     if ((feed = await tryFeed(u))) { used = u; break; }
   }
+  if (!feed && s.group !== 'blog') { feed = await scrape(s); if (feed) used = 'scrape'; }
   meta.push({ id: s.id, ok: !!feed });
   if (!feed) { console.log('✗', s.name); return; }
   feedMap[s.id] = used;
@@ -107,8 +135,8 @@ await pool(sources.filter((s) => s.feeds), 8, async (s) => {
     const link = okUrl(it.link) ? it.link : okUrl(it.guid) ? it.guid : '';
     const title = strip(it.title) || '(χωρίς τίτλο)';
     const html = it.contentEncoded || it.content || it.summary || '';
-    const d = Date.parse(it.isoDate || it.pubDate || '') || 0;
     const id = s.id + '-' + hash(link || title);
+    const d = Date.parse(it.isoDate || it.pubDate || '') || prevDates.get(id) || (feed.scraped ? RUN : 0);
     content[s.id][id] = html;
     items.push({ id, s: s.id, t: title, l: link, d, x: strip(html).slice(0, 300), img: image(it, html), len: strip(html).length });
   }
@@ -135,6 +163,8 @@ await pool(need.slice(0, MAX_FULLTEXT), 6, async (it) => {
     const dom = new JSDOM(txt, { url, virtualConsole: vc });
     const r = new Readability(dom.window.document).parse();
     if (r?.content && (r.textContent || '').trim().length > Math.max(400, it.len)) {
+      if (r.publishedTime && !prevDates.has(it.id)) { const pd = Date.parse(r.publishedTime); if (pd) it.d = pd; }
+      if (!it.x) it.x = (r.excerpt || r.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 300);
       content[it.s][it.id] = r.content;
       it.full = 1;
       if (!it.img) { const m = r.content.match(/<img[^>]+src=["']([^"']+)["']/i); if (m && okUrl(m[1])) it.img = m[1]; }
