@@ -1,0 +1,58 @@
+name: Ενημέρωση ειδήσεων
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Συλλογή άρθρων
+        env:
+          PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      # Το GitHub σταματά τις προγραμματισμένες εργασίες αν ένα repository μείνει 60 μέρες χωρίς commit.
+      # Μία φορά τον μήνα γράφουμε ένα μικρό commit για να μη συμβεί αυτό.
+      - name: Διατήρηση ενεργού
+        if: github.event_name == 'schedule'
+        run: |
+          if [ "$(date -u +%d%H%M)" -lt "010030" ]; then
+            date -u > .keepalive
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git add .keepalive && git commit -m "Διατήρηση ενεργού [skip ci]" && git push || true
+          fi
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,567 @@
+[
+ {
+  "name": "News 24/7",
+  "url": "https://www.news247.gr/",
+  "group": "news",
+  "feeds": [
+   "https://www.news247.gr/feed/"
+  ],
+  "id": "s0"
+ },
+ {
+  "name": "LiFO",
+  "url": "https://www.lifo.gr/",
+  "group": "news",
+  "feeds": [
+   "https://www.lifo.gr/rss.xml",
+   "https://www.lifo.gr/feed"
+  ],
+  "id": "s1"
+ },
+ {
+  "name": "Η Εφημερίδα των Συντακτών",
+  "url": "https://www.efsyn.gr/",
+  "group": "news",
+  "feeds": [
+   "https://www.efsyn.gr/rss.xml"
+  ],
+  "id": "s2"
+ },
+ {
+  "name": "ΤΟ ΒΗΜΑ",
+  "url": "https://www.tovima.gr/",
+  "group": "news",
+  "feeds": [
+   "https://www.tovima.gr/feed/"
+  ],
+  "id": "s3"
+ },
+ {
+  "name": "POLITICO Europe",
+  "url": "https://www.politico.eu/",
+  "group": "news",
+  "feeds": [
+   "https://www.politico.eu/feed/"
+  ],
+  "id": "s4"
+ },
+ {
+  "name": "NYT · World",
+  "url": "https://www.nytimes.com/international/section/world",
+  "group": "news",
+  "feeds": [
+   "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"
+  ],
+  "id": "s5"
+ },
+ {
+  "name": "Project Syndicate",
+  "url": "https://www.project-syndicate.org/",
+  "group": "news",
+  "feeds": [
+   "https://www.project-syndicate.org/rss"
+  ],
+  "id": "s6"
+ },
+ {
+  "name": "MacRumors",
+  "url": "https://www.macrumors.com/",
+  "group": "news",
+  "feeds": [
+   "https://feeds.macrumors.com/MacRumors-All"
+  ],
+  "id": "s7"
+ },
+ {
+  "name": "POPAGANDA",
+  "url": "https://popaganda.gr/",
+  "group": "mag",
+  "feeds": [
+   "https://popaganda.gr/feed/"
+  ],
+  "id": "s8"
+ },
+ {
+  "name": "Flix",
+  "url": "https://flix.gr/",
+  "group": "mag",
+  "feeds": [
+   "https://flix.gr/feed/",
+   "https://flix.gr/rss"
+  ],
+  "id": "s9"
+ },
+ {
+  "name": "Antivirus Magazine",
+  "url": "https://avmag.gr/",
+  "group": "mag",
+  "feeds": [
+   "https://avmag.gr/feed/"
+  ],
+  "id": "s10"
+ },
+ {
+  "name": "Luben",
+  "url": "https://luben.tv/",
+  "group": "mag",
+  "feeds": [
+   "https://luben.tv/feed/"
+  ],
+  "id": "s11"
+ },
+ {
+  "name": "Το Κουλούρι",
+  "url": "https://www.tokoulouri.com/",
+  "group": "mag",
+  "feeds": [
+   "https://www.tokoulouri.com/feed/"
+  ],
+  "id": "s12"
+ },
+ {
+  "name": "The New Yorker",
+  "url": "https://www.newyorker.com/",
+  "group": "mag",
+  "feeds": [
+   "https://www.newyorker.com/feed/everything"
+  ],
+  "id": "s13"
+ },
+ {
+  "name": "Pitchfork",
+  "url": "https://pitchfork.com/",
+  "group": "mag",
+  "feeds": [
+   "https://pitchfork.com/feed/feed-news/rss",
+   "https://pitchfork.com/rss/news/"
+  ],
+  "id": "s14"
+ },
+ {
+  "name": "NOWNESS",
+  "url": "https://www.nowness.com/",
+  "group": "mag",
+  "feeds": [],
+  "id": "s15"
+ },
+ {
+  "name": "Open Culture",
+  "url": "https://www.openculture.com/",
+  "group": "mag",
+  "feeds": [
+   "https://www.openculture.com/feed"
+  ],
+  "id": "s16"
+ },
+ {
+  "name": "BUTT",
+  "url": "https://buttmagazine.com/",
+  "group": "mag",
+  "feeds": [
+   "https://buttmagazine.com/feed/"
+  ],
+  "id": "s17"
+ },
+ {
+  "name": "Кроткая",
+  "url": "https://krotkaya.wordpress.com/",
+  "group": "blog",
+  "feeds": [
+   "https://krotkaya.wordpress.com/feed/"
+  ],
+  "id": "s18"
+ },
+ {
+  "name": "Thethreewishes",
+  "url": "https://thethreewishes.wordpress.com/",
+  "group": "blog",
+  "feeds": [
+   "https://thethreewishes.wordpress.com/feed/"
+  ],
+  "id": "s19"
+ },
+ {
+  "name": "ο βιβλιοθηκάριος",
+  "url": "http://vivliothekarios.blogspot.gr/?m=1",
+  "group": "blog",
+  "feeds": [
+   "https://vivliothekarios.blogspot.com/feeds/posts/default?alt=rss"
+  ],
+  "id": "s20"
+ },
+ {
+  "name": "provato",
+  "url": "http://provatos.blogspot.gr/?m=1",
+  "group": "blog",
+  "feeds": [
+   "https://provatos.blogspot.com/feeds/posts/default?alt=rss"
+  ],
+  "id": "s21"
+ },
+ {
+  "name": "Silentcrossing",
+  "url": "https://silentcrossing.wordpress.com/",
+  "group": "blog",
+  "feeds": [
+   "https://silentcrossing.wordpress.com/feed/"
+  ],
+  "id": "s22"
+ },
+ {
+  "name": "Αδέσποτος Σκύλος",
+  "url": "https://adespotosskylos.wordpress.com/",
+  "group": "blog",
+  "feeds": [
+   "https://adespotosskylos.wordpress.com/feed/"
+  ],
+  "id": "s23"
+ },
+ {
+  "name": "part II",
+  "url": "https://mpananas.wordpress.com/",
+  "group": "blog",
+  "feeds": [
+   "https://mpananas.wordpress.com/feed/"
+  ],
+  "id": "s24"
+ },
+ {
+  "name": "Τσαλαπετεινός",
+  "url": "http://tsalapetinos.blogspot.gr/?m=1",
+  "group": "blog",
+  "feeds": [
+   "https://tsalapetinos.blogspot.com/feeds/posts/default?alt=rss"
+  ],
+  "id": "s25"
+ },
+ {
+  "name": "Γιαγιά Ντακ",
+  "url": "https://giagiaduckk.wordpress.com/",
+  "group": "blog",
+  "feeds": [
+   "https://giagiaduckk.wordpress.com/feed/"
+  ],
+  "id": "s26"
+ },
+ {
+  "name": "το βυτιο",
+  "url": "https://tovytio.wordpress.com/",
+  "group": "blog",
+  "feeds": [
+   "https://tovytio.wordpress.com/feed/"
+  ],
+  "id": "s27"
+ },
+ {
+  "name": "Old Boy",
+  "url": "http://old-boy.blogspot.gr/?m=1",
+  "group": "blog",
+  "feeds": [
+   "https://old-boy.blogspot.com/feeds/posts/default?alt=rss"
+  ],
+  "id": "s28"
+ },
+ {
+  "name": "το πορτατίφ",
+  "url": "http://toportatif.blogspot.gr/?m=1",
+  "group": "blog",
+  "feeds": [
+   "https://toportatif.blogspot.com/feeds/posts/default?alt=rss"
+  ],
+  "id": "s29"
+ },
+ {
+  "name": "Άπιαστος Λέιζερ",
+  "url": "https://apiastosleizer.tumblr.com/",
+  "group": "blog",
+  "feeds": [
+   "https://apiastosleizer.tumblr.com/rss"
+  ],
+  "id": "s30"
+ },
+ {
+  "name": "σημειωματαριο κηπων",
+  "url": "https://simiomatariokipon.wordpress.com/",
+  "group": "blog",
+  "feeds": [
+   "https://simiomatariokipon.wordpress.com/feed/"
+  ],
+  "id": "s31"
+ },
+ {
+  "name": "evΖin",
+  "url": "https://evzin.wordpress.com/",
+  "group": "blog",
+  "feeds": [
+   "https://evzin.wordpress.com/feed/"
+  ],
+  "id": "s32"
+ },
+ {
+  "name": "Jaquou vs l' Utopie",
+  "url": "https://jaquou.wordpress.com/",
+  "group": "blog",
+  "feeds": [
+   "https://jaquou.wordpress.com/feed/"
+  ],
+  "id": "s33"
+ },
+ {
+  "name": "Rubies and Clouds",
+  "url": "https://rubycloud.blogspot.gr/?m=1",
+  "group": "blog",
+  "feeds": [
+   "https://rubycloud.blogspot.com/feeds/posts/default?alt=rss"
+  ],
+  "id": "s34"
+ },
+ {
+  "name": "gasireu",
+  "url": "http://gasireu.blogspot.gr/?m=1",
+  "group": "blog",
+  "feeds": [
+   "https://gasireu.blogspot.com/feeds/posts/default?alt=rss"
+  ],
+  "id": "s35"
+ },
+ {
+  "name": "Quasar",
+  "url": "http://ml-quasar.blogspot.gr/?m=1",
+  "group": "blog",
+  "feeds": [
+   "https://ml-quasar.blogspot.com/feeds/posts/default?alt=rss"
+  ],
+  "id": "s36"
+ },
+ {
+  "name": "Το Καραντί",
+  "url": "https://tokaranti.wordpress.com/",
+  "group": "blog",
+  "feeds": [
+   "https://tokaranti.wordpress.com/feed/"
+  ],
+  "id": "s37"
+ },
+ {
+  "name": "Αχ Ελένη",
+  "url": "https://aheleni.wordpress.com/",
+  "group": "blog",
+  "feeds": [
+   "https://aheleni.wordpress.com/feed/"
+  ],
+  "id": "s38"
+ },
+ {
+  "name": "Καλειδοσκόπιο",
+  "url": "https://kaleidoscopesmagic.wordpress.com/",
+  "group": "blog",
+  "feeds": [
+   "https://kaleidoscopesmagic.wordpress.com/feed/"
+  ],
+  "id": "s39"
+ },
+ {
+  "name": "Techie Chan",
+  "url": "http://www.techiechan.com/",
+  "group": "blog",
+  "feeds": [
+   "https://www.techiechan.com/feed/"
+  ],
+  "id": "s40"
+ },
+ {
+  "name": "απόηχος",
+  "url": "http://zachpavlos.tumblr.com/",
+  "group": "blog",
+  "feeds": [
+   "https://zachpavlos.tumblr.com/rss"
+  ],
+  "id": "s41"
+ },
+ {
+  "name": "ο δύτης των νιπτήρων",
+  "url": "https://dytistonniptiron.wordpress.com/",
+  "group": "blog",
+  "feeds": [
+   "https://dytistonniptiron.wordpress.com/feed/"
+  ],
+  "id": "s42"
+ },
+ {
+  "name": "a/man/called/…",
+  "url": "https://amancalledkkmoiris.com/",
+  "group": "blog",
+  "feeds": [
+   "https://amancalledkkmoiris.com/feed/"
+  ],
+  "id": "s43"
+ },
+ {
+  "name": "everything you know is wrong",
+  "url": "http://panokato.blogspot.gr/?m=1",
+  "group": "blog",
+  "feeds": [
+   "https://panokato.blogspot.com/feeds/posts/default?alt=rss"
+  ],
+  "id": "s44"
+ },
+ {
+  "name": "Herr K.",
+  "url": "https://herrkstories.wordpress.com/",
+  "group": "blog",
+  "feeds": [
+   "https://herrkstories.wordpress.com/feed/"
+  ],
+  "id": "s45"
+ },
+ {
+  "name": "tongue in cheek",
+  "url": "http://tongue-in-cheek.tumblr.com/",
+  "group": "blog",
+  "feeds": [
+   "https://tongue-in-cheek.tumblr.com/rss"
+  ],
+  "id": "s46"
+ },
+ {
+  "name": "To Μυστηριώδες Νησί",
+  "url": "http://ile-mysterieuse.blogspot.gr/?m=1",
+  "group": "blog",
+  "feeds": [
+   "https://ile-mysterieuse.blogspot.com/feeds/posts/default?alt=rss"
+  ],
+  "id": "s47"
+ },
+ {
+  "name": "Αναγεννημένη",
+  "url": "https://anagennimeni.wordpress.com/",
+  "group": "blog",
+  "feeds": [
+   "https://anagennimeni.wordpress.com/feed/"
+  ],
+  "id": "s48"
+ },
+ {
+  "name": "Λάσπη στ' αστέρια",
+  "url": "https://laspistasteria.wordpress.com/",
+  "group": "blog",
+  "feeds": [
+   "https://laspistasteria.wordpress.com/feed/"
+  ],
+  "id": "s49"
+ },
+ {
+  "name": "Ποίηση στη σκάλα",
+  "url": "https://poetryscale.wordpress.com/",
+  "group": "blog",
+  "feeds": [
+   "https://poetryscale.wordpress.com/feed/"
+  ],
+  "id": "s50"
+ },
+ {
+  "name": "Aταξική Αναπνοή",
+  "url": "https://ataxikianapnoh.wordpress.com/",
+  "group": "blog",
+  "feeds": [
+   "https://ataxikianapnoh.wordpress.com/feed/"
+  ],
+  "id": "s51"
+ },
+ {
+  "name": "Delirium",
+  "url": "https://csyllas.wordpress.com/",
+  "group": "blog",
+  "feeds": [
+   "https://csyllas.wordpress.com/feed/"
+  ],
+  "id": "s52"
+ },
+ {
+  "name": "Kein Ort",
+  "url": "https://keinort.wordpress.com/",
+  "group": "blog",
+  "feeds": [
+   "https://keinort.wordpress.com/feed/"
+  ],
+  "id": "s53"
+ },
+ {
+  "name": "kizilkum",
+  "url": "https://kizilkum.wordpress.com/",
+  "group": "blog",
+  "feeds": [
+   "https://kizilkum.wordpress.com/feed/"
+  ],
+  "id": "s54"
+ },
+ {
+  "name": "kospanti",
+  "url": "https://kospanti.wordpress.com/",
+  "group": "blog",
+  "feeds": [
+   "https://kospanti.wordpress.com/feed/"
+  ],
+  "id": "s55"
+ },
+ {
+  "name": "ou ming",
+  "url": "http://ouming.blogspot.gr/?m=1",
+  "group": "blog",
+  "feeds": [
+   "https://ouming.blogspot.com/feeds/posts/default?alt=rss"
+  ],
+  "id": "s56"
+ },
+ {
+  "name": "things to do in denver",
+  "url": "http://thingstodoindenver.tumblr.com/",
+  "group": "blog",
+  "feeds": [
+   "https://thingstodoindenver.tumblr.com/rss"
+  ],
+  "id": "s57"
+ },
+ {
+  "name": "Βικιπαίδεια",
+  "url": "https://el.wikipedia.org/wiki/%CE%A0%CF%8D%CE%BB%CE%B7:%CE%9A%CF%8D%CF%81%CE%B9%CE%B1",
+  "group": "other",
+  "feeds": null,
+  "id": "s58"
+ },
+ {
+  "name": "Issuu",
+  "url": "https://issuu.com/",
+  "group": "other",
+  "feeds": null,
+  "id": "s59"
+ },
+ {
+  "name": "Issuu · Articles",
+  "url": "https://issuu.com/articles",
+  "group": "other",
+  "feeds": null,
+  "id": "s60"
+ },
+ {
+  "name": "Scribd",
+  "url": "https://www.scribd.com/",
+  "group": "other",
+  "feeds": null,
+  "id": "s61"
+ },
+ {
+  "name": "Comics-SmileFreeware",
+  "url": "http://users.sch.gr/vasanagno/comics.html",
+  "group": "other",
+  "feeds": null,
+  "id": "s62"
+ },
+ {
+  "name": "Ηλεκτρονικό Αναγνωστήριο",
+  "url": "https://ereading.nlg.gr/el/",
+  "group": "other",
+  "feeds": null,
+  "id": "s63"
+ }
+]

@@ -1,0 +1,12 @@
+{
+  "name": "eidiseis",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node scripts/build.mjs && cp -r site/. _site/ && cp node_modules/dompurify/dist/purify.min.js _site/" },
+  "dependencies": {
+    "@mozilla/readability": "0.5.0",
+    "dompurify": "3.2.6",
+    "jsdom": "26.1.0",
+    "rss-parser": "3.13.0"
+  }
+}
