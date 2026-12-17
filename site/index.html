@@ -65,8 +65,20 @@ a{color:inherit}
 #art .m b{color:var(--acc)}
 #art h1{font:800 44px/1.05 "Sofia Sans Condensed",sans-serif;margin:0 0 18px}
 #art .hero{width:100%;max-height:420px;object-fit:cover;border-radius:10px;margin:0 0 22px;display:block}
-#art .sep{margin:56px 0 40px;padding-top:18px;border-top:3px solid var(--acc);font:700 15px/1 "Sofia Sans Condensed",sans-serif;color:var(--acc)}
-#more{min-height:40vh;padding:40px 0;color:var(--mute);text-align:center}
+#art{transition:transform .26s ease,opacity .26s ease}
+#art.out-up{transform:translateY(-60px);opacity:0}#art.out-down{transform:translateY(60px);opacity:0}
+#art.in-up{transform:translateY(80px);opacity:0;transition:none}#art.in-down{transform:translateY(-80px);opacity:0;transition:none}
+.nextcard{margin-top:56px;min-height:78dvh;display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line);padding-top:22px}
+.nc-hint{font-size:14px;color:var(--mute);text-align:center}
+.nc-arrow{display:inline-block;color:var(--acc);font-weight:700;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.nc-box{display:grid;gap:8px;text-align:start;border:0;border-radius:14px;background:var(--hov);padding:18px;cursor:pointer}
+.nc-box img{width:100%;max-height:220px;object-fit:cover;border-radius:10px}
+.nc-src{font-size:13px;color:var(--acc);font-weight:600}
+.nc-t{font:800 28px/1.08 "Sofia Sans Condensed",sans-serif}
+.nc-bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden}.nc-bar i{display:block;height:100%;width:0;background:var(--acc)}
+.nc-trig{height:1px;margin-top:auto}
+.nc-end{padding:40px 0;text-align:center;color:var(--mute)}
 #art .acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
 #art .body{font:19px/1.7 "Source Serif 4",Georgia,serif;overflow-wrap:break-word}
 #art .body p{margin:0 0 1.1em}#art .body a{color:var(--acc)}
@@ -111,7 +123,7 @@ dialog::backdrop{background:#0009}
   #art h1{font-size:34px}
   #art .body{font-size:18px}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -237,41 +249,57 @@ function articleEl(i){
   });
   return sec;
 }
-/* Συνεχής ανάγνωση: στο τέλος κάθε άρθρου προστίθεται το επόμενο της λίστας. */
-let chain=[],chainList=[];
-const sentinel=document.createElement('div');sentinel.id='more';
-function appendNext(){
-  const last=chain[chain.length-1];const k=chainList.indexOf(last);const n=chainList[k+1];
-  if(!n){sentinel.textContent='Τέλος της λίστας';return}
-  chain.push(n);
-  const sep=document.createElement('div');sep.className='sep';sep.textContent='Επόμενο άρθρο';
-  $('#art').insertBefore(sep,sentinel);$('#art').insertBefore(articleEl(n),sentinel);
+/* Μετάβαση στο επόμενο άρθρο: στο τέλος κάθε άρθρου υπάρχει κάρτα «Επόμενο».
+   Συνεχίζοντας το scroll ως το τέλος της κάρτας, το άρθρο φεύγει προς τα πάνω και μπαίνει το επόμενο. */
+let chain=[],chainList=[],busy=false,scrolled=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+function nextOf(i){const k=chainList.indexOf(i);return k<0?null:chainList[k+1]||null}
+function nextCard(n){
+  const d=document.createElement('section');d.className='nextcard';
+  if(!n){d.innerHTML='<div class="nc-end">Τέλος της λίστας</div>';return d}
+  d.innerHTML=`<div class="nc-hint"><span class="nc-arrow">↑</span> Συνέχισε το scroll για το επόμενο</div><button class="nc-box" data-next="${esc(n.id)}">${okUrl(n.img)?`<img src="${esc(n.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span class="nc-src">Επόμενο · ${esc(SM[n.s]?.name)}</span><span class="nc-t">${esc(n.t)}</span></button><div class="nc-bar"><i></i></div><div class="nc-trig"></div>`;
+  return d;
 }
-const moreObs=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&chain.length)appendNext()},{root:$('#read'),rootMargin:'0px 0px 1200px 0px'});
-moreObs.observe(sentinel);
+const trigObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&scrolled&&!busy){const n=nextOf(sel);if(n)goTo(n,1)}},{root:$('#read'),threshold:1});
+function render(i){
+  const card=nextCard(nextOf(i));
+  $('#art').replaceChildren(articleEl(i),card);
+  const t=card.querySelector('.nc-trig');if(t)trigObs.observe(t);
+}
+async function goTo(n,dir){
+  if(busy)return;busy=true;
+  const art=$('#art');
+  if(!reduce.matches){art.classList.add(dir>0?'out-up':'out-down');await sleep(260)}
+  sel=null;setCurrent(n);scrolled=false;
+  trigObs.disconnect();render(n);$('#read').scrollTop=0;
+  art.classList.remove('out-up','out-down');
+  if(!reduce.matches){art.classList.add(dir>0?'in-up':'in-down');art.offsetWidth;art.classList.remove('in-up','in-down');await sleep(300)}
+  busy=false;
+}
 let rafR=0;
-$('#read').addEventListener('scroll',()=>{if(rafR)return;rafR=requestAnimationFrame(()=>{rafR=0;
-  const top=$('#read').getBoundingClientRect().top+140;let curEl=null;
-  for(const a of document.querySelectorAll('#art article.post')){if(a.getBoundingClientRect().top<=top)curEl=a;else break}
-  if(curEl){const i=IM.get(curEl.dataset.i);if(i)setCurrent(i)}
+$('#read').addEventListener('scroll',()=>{scrolled=true;if(rafR)return;rafR=requestAnimationFrame(()=>{rafR=0;
+  const bar=document.querySelector('.nc-bar i'),card=document.querySelector('.nextcard');if(!bar||!card)return;
+  const r=$('#read').getBoundingClientRect(),c=card.getBoundingClientRect();
+  const p=Math.min(1,Math.max(0,(r.bottom-c.top)/c.height));bar.style.width=(p*100)+'%';
 })},{passive:true});
 function openItem(id,push=true){
   const i=IM.get(id);if(!i)return;
   document.body.classList.add('reading');
   if(push&&matchMedia('(max-width:1000px)').matches&&history.state?.r!==1)history.pushState({r:1},'');
   chainList=visible();if(!chainList.includes(i))chainList=[i];
-  chain=[i];sel=null;setCurrent(i);
-  sentinel.textContent='';
-  $('#art').replaceChildren(articleEl(i),sentinel);
+  chain=[i];sel=null;setCurrent(i);scrolled=false;
+  trigObs.disconnect();render(i);
   $('#read').scrollTop=0;
   renderSide();
 }
-function step(d){const L=chain.length?chainList:visible();const k=L.indexOf(sel);const n=L[k+d];if(n)openItem(n.id,false)}
+function step(d){const L=chain.length?chainList:visible();const k=L.indexOf(sel);const n=L[k+d];if(!n)return;if(chain.length&&document.body.classList.contains('reading'))goTo(n,d);else openItem(n.id,false)}
 function closeReader(){document.body.classList.remove('reading')}
 
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-s],.it[data-i],[data-tog],#back,#menu,#scrim,#prev,#next,[data-share],#refresh');if(!t)return;
-  if(t.dataset.tog){const g=t.dataset.tog;closed.has(g)?closed.delete(g):closed.add(g);ls.set('closed',[...closed]);renderSide()}
+  const t=e.target.closest('[data-next],[data-s],.it[data-i],[data-tog],#back,#menu,#scrim,#prev,#next,[data-share],#refresh');if(!t)return;
+  if(t.dataset.next){const n=IM.get(t.dataset.next);if(n)goTo(n,1)}
+  else if(t.dataset.tog){const g=t.dataset.tog;closed.has(g)?closed.delete(g):closed.add(g);ls.set('closed',[...closed]);renderSide()}
   else if(t.dataset.s){cur=t.dataset.s;history.replaceState(history.state,'','#'+cur);document.body.classList.remove('menu');renderSide();renderList();$('#items').scrollTop=0}
   else if(t.dataset.i)openItem(t.dataset.i);
   else if(t.id==='back'){history.state?.r===1?history.back():closeReader()}
