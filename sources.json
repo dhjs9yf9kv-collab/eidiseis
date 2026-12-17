@@ -73,6 +73,15 @@
   "id": "s7"
  },
  {
+  "name": "ΤΑ ΝΕΑ",
+  "url": "https://www.tanea.gr/",
+  "group": "news",
+  "feeds": [
+   "https://www.tanea.gr/feed/"
+  ],
+  "id": "s64"
+ },
+ {
   "name": "POPAGANDA",
   "url": "https://popaganda.gr/",
   "group": "mag",
