@@ -43,7 +43,7 @@ a{color:inherit}
 #q{flex:1;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
 .btn{height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap;display:inline-flex;align-items:center;text-decoration:none}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-#title{font:800 30px/1.05 "Sofia Sans Condensed",sans-serif;margin:0;flex:1}
+#title{font:800 30px/1.05 "Sofia Sans Condensed",sans-serif;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #status{font-size:13px;color:var(--mute)}
 .chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);cursor:pointer;min-height:32px}
 .chk input{width:18px;height:18px;accent-color:var(--acc)}
@@ -82,7 +82,9 @@ a{color:inherit}
 #addsrc{margin-top:4px}
 dialog{border:0;border-radius:16px;padding:0;width:min(440px,calc(100vw - 32px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
 dialog::backdrop{background:#0009}
-#addform{padding:22px;display:grid;gap:14px}
+#addform,#rmform{padding:22px;display:grid;gap:14px}
+#rmform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}#rmform p{margin:0}#rmform .note{font-size:14px;color:var(--mute)}#rmform .row{display:flex;gap:8px;justify-content:flex-end}
+#rmsrc[hidden]{display:none}
 #addform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}
 #addform label{display:grid;gap:6px;font-weight:600;font-size:15px}
 #addurl{height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg);font-weight:400}
@@ -122,7 +124,7 @@ dialog::backdrop{background:#0009}
   <div id="scrim"></div>
   <section id="list">
     <div id="bar">
-      <div class="row"><button class="btn" id="menu" aria-label="Πηγές">☰</button><h2 id="title">Όλα τα άρθρα</h2><button class="btn pri" id="refresh">Ανανέωση</button></div>
+      <div class="row"><button class="btn" id="menu" aria-label="Πηγές">☰</button><h2 id="title">Όλα τα άρθρα</h2><button class="btn" id="rmsrc" hidden>Αφαίρεση</button><button class="btn pri" id="refresh">Ανανέωση</button></div>
       <div class="row"><input id="q" type="search" placeholder="Αναζήτηση" enterkeyhint="search"></div>
       <div class="row" style="justify-content:space-between"><label class="chk"><input type="checkbox" id="unread"> Μόνο αδιάβαστα</label><span id="status">Φόρτωση…</span></div>
     </div>
@@ -143,6 +145,14 @@ dialog::backdrop{background:#0009}
     <div class="row"><button type="button" class="btn" id="addcancel">Άκυρο</button><button class="btn pri">Συνέχεια</button></div>
   </form>
 </dialog>
+<dialog id="rmdlg">
+  <form id="rmform">
+    <h2>Αφαίρεση site</h2>
+    <p>Να αφαιρεθεί το <b id="rmname"></b> από την εφαρμογή;</p>
+    <p class="note">Θα κρυφτεί αμέσως σε αυτή τη συσκευή. Μετά θα ανοίξει το GitHub: πάτα <b>Create</b> για να αφαιρεθεί οριστικά και από τις υπόλοιπες συσκευές σου.</p>
+    <div class="row"><button type="button" class="btn" id="rmcancel">Άκυρο</button><button class="btn pri">Αφαίρεση</button></div>
+  </form>
+</dialog>
 <script src="purify.min.js"></script>
 <script>
 {
@@ -151,7 +161,7 @@ const $=s=>document.querySelector(s);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const okUrl=u=>/^https?:\/\//i.test(u||'');
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let readSet=new Set(ls.get('read',[])),closed=new Set(ls.get('closed',['blog','other']));
+let hidden=new Set(ls.get('hidden',[])),readSet=new Set(ls.get('read',[])),closed=new Set(ls.get('closed',['blog','other']));
 let S=[],SM={},items=[],IM=new Map(),cur=location.hash.slice(1)||'all',sel=null,updated=0;
 const content={};
 
@@ -159,7 +169,7 @@ async function loadData(){
   $('#status').textContent='Φόρτωση…';
   try{
     const r=await fetch('feeds.json',{cache:'no-cache'});const j=await r.json();
-    S=j.sources;SM=Object.fromEntries(S.map(s=>[s.id,s]));items=j.items;updated=j.updated;
+    S=j.sources.filter(s=>!hidden.has(s.id));SM=Object.fromEntries(S.map(s=>[s.id,s]));items=j.items.filter(i=>SM[i.s]);updated=j.updated;
     IM=new Map(items.map(i=>[i.id,i]));for(const k in content)delete content[k];
     $('#status').textContent='Ενημέρωση '+when(updated);
   }catch(e){$('#status').textContent='Χωρίς σύνδεση';}
@@ -187,6 +197,7 @@ function visible(){
 }
 function renderList(){
   const s=SM[cur];
+  $('#rmsrc').hidden=!(SM[cur]&&SM[cur].ok!==null);
   $('#title').textContent=cur==='all'?'Όλα τα άρθρα':cur.startsWith('g-')?G[cur.slice(2)]:s?.name||'Όλα τα άρθρα';
   const it=visible();
   $('#items').innerHTML=it.length?it.map(i=>`<button class="it${readSet.has(i.id)?' read':''}${sel===i?' sel':''}" data-i="${esc(i.id)}"><span><div class="m"><b>${esc(SM[i.s]?.name)}</b><span>${fmt(i.d)}</span></div><h3>${esc(i.t)}</h3>${i.x?`<p>${esc(i.x)}</p>`:''}</span>${okUrl(i.img)?`<img src="${esc(i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</button>`).join('')
@@ -271,6 +282,16 @@ document.addEventListener('click',e=>{
   else if(t.id==='refresh')loadData();
 });
 addEventListener('popstate',()=>closeReader());
+/* Αφαίρεση site: κρύβεται αμέσως εδώ και ανοίγει αίτημα στο GitHub για οριστική αφαίρεση. */
+$('#rmsrc').addEventListener('click',()=>{const s=SM[cur];if(!s)return;$('#rmname').textContent='«'+s.name+'»';$('#rmdlg').showModal()});
+$('#rmcancel').addEventListener('click',()=>$('#rmdlg').close());
+$('#rmform').addEventListener('submit',e=>{e.preventDefault();const s=SM[cur];$('#rmdlg').close();if(!s)return;
+  hidden.add(s.id);ls.set('hidden',[...hidden]);
+  S=S.filter(x=>x.id!==s.id);delete SM[s.id];items=items.filter(i=>i.s!==s.id);IM=new Map(items.map(i=>[i.id,i]));
+  cur='all';history.replaceState(history.state,'','#all');sel=null;renderAll();
+  const url=`https://github.com/${REPO}/issues/new?title=${encodeURIComponent('Αφαίρεση: '+s.name)}&body=${encodeURIComponent('id: '+s.id+'\nurl: '+s.url+'\n\n(Αίτημα από την εφαρμογή Ειδήσεις)')}`;
+  const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove();
+});
 /* Προσθήκη site: ανοίγει έτοιμο αίτημα στο GitHub, που το προσθέτει αυτόματα. */
 const REPO=(()=>{const o=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'dhjs9yf9kv-collab';const r=location.pathname.split('/').filter(Boolean)[0]||'eidiseis';return o+'/'+r})();
 $('#addsrc').addEventListener('click',()=>{document.body.classList.remove('menu');$('#addform').reset();$('#adddlg').showModal()});

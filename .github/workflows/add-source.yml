@@ -1,4 +1,4 @@
-name: Προσθήκη site
+name: Προσθήκη ή αφαίρεση site
 
 on:
   issues:
@@ -16,7 +16,7 @@ concurrency:
 jobs:
   add:
     # μόνο αιτήματα του ιδιοκτήτη, από το κουμπί «Προσθήκη site» της εφαρμογής
-    if: github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, 'Προσθήκη:')
+    if: github.event.issue.user.login == github.repository_owner && (startsWith(github.event.issue.title, 'Προσθήκη:') || startsWith(github.event.issue.title, 'Αφαίρεση:'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -30,14 +30,14 @@ jobs:
         env:
           ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_BODY: ${{ github.event.issue.body }}
-        run: node scripts/add-source.mjs
+        run: node scripts/${{ startsWith(github.event.issue.title, 'Αφαίρεση:') && 'remove-source' || 'add-source' }}.mjs
       - name: Αποθήκευση
         if: steps.add.outputs.added == '1'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add sources.json
-          git commit -m "Προσθήκη site (#${{ github.event.issue.number }})"
+          git commit -m "${{ startsWith(github.event.issue.title, 'Αφαίρεση:') && 'Αφαίρεση' || 'Προσθήκη' }} site (#${{ github.event.issue.number }})"
           git pull --rebase -q && git push
       - name: Ενημέρωση εφαρμογής
         if: steps.add.outputs.added == '1'
@@ -49,6 +49,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          [ -f result.md ] || echo "Κάτι πήγε στραβά και δεν πρόσθεσα το site." > result.md
+          [ -f result.md ] || echo "Κάτι πήγε στραβά και η αλλαγή δεν έγινε." > result.md
           gh issue comment ${{ github.event.issue.number }} --body-file result.md
           gh issue close ${{ github.event.issue.number }}
