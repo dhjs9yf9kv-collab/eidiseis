@@ -44,7 +44,8 @@ a{color:inherit}
 .btn{height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap;display:inline-flex;align-items:center;text-decoration:none}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 #title{font:800 30px/1.05 "Sofia Sans Condensed",sans-serif;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#status{font-size:13px;color:var(--mute)}
+#status{font-size:13px;color:var(--mute);text-align:end}
+.chk{white-space:nowrap}
 .chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);cursor:pointer;min-height:32px}
 .chk input{width:18px;height:18px;accent-color:var(--acc)}
 #items{overflow-y:auto;flex:1;padding-bottom:var(--sb);-webkit-overflow-scrolling:touch}
@@ -95,6 +96,8 @@ a{color:inherit}
 .empty .big{font:800 120px/.9 "Sofia Sans Condensed",sans-serif;color:var(--acc);margin:0 0 10px}
 #menu,#scrim{display:none}
 #addsrc{margin-top:4px}
+.btn.save.on{border-color:#f5c04a;background:color-mix(in srgb,#f5c04a 18%,var(--bg))}
+.it .star{color:#e0a400}
 dialog{border:0;border-radius:16px;padding:0;width:min(440px,calc(100vw - 32px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
 dialog::backdrop{background:#0009}
 #addform,#rmform{padding:22px;display:grid;gap:14px}
@@ -176,16 +179,17 @@ const $=s=>document.querySelector(s);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const okUrl=u=>/^https?:\/\//i.test(u||'');
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let hidden=new Set(ls.get('hidden',[])),readSet=new Set(ls.get('read',[])),closed=new Set(ls.get('closed',['blog','other']));
+let saved=new Map(ls.get('saved',[]).map(o=>[o.id,o])),hidden=new Set(ls.get('hidden',[])),readSet=new Set(ls.get('read',[])),closed=new Set(ls.get('closed',['blog','other']));
 let S=[],SM={},items=[],IM=new Map(),cur=location.hash.slice(1)||'all',sel=null,updated=0;
 const content={};
+const sname=i=>SM[i.s]?.name||i.sn||'';
 
 async function loadData(){
   $('#status').textContent='Φόρτωση…';
   try{
     const r=await fetch('feeds.json',{cache:'no-cache'});const j=await r.json();
     S=j.sources.filter(s=>!hidden.has(s.id));SM=Object.fromEntries(S.map(s=>[s.id,s]));items=j.items.filter(i=>SM[i.s]);updated=j.updated;
-    IM=new Map(items.map(i=>[i.id,i]));for(const k in content)delete content[k];
+    IM=new Map(items.map(i=>[i.id,i]));for(const o of saved.values())if(!IM.has(o.id))IM.set(o.id,o);for(const k in content)delete content[k];
     $('#status').textContent=(navigator.onLine?'Ενημέρωση ':'Εκτός σύνδεσης · ')+when(updated);
     if(navigator.onLine)setTimeout(saveOffline,1500);
   }catch(e){$('#status').textContent='Εκτός σύνδεσης';}
@@ -200,7 +204,7 @@ async function saveOffline(){
   await Promise.all(Array.from({length:4},async()=>{while(q.length&&run===offlineRun){const sid=q.shift();
     try{const r=await fetch('content/'+sid+'.json',{cache:'no-cache'});if(r.ok){const j=await r.json();content[sid]=Promise.resolve(j)}}catch{}
     done++;}}));
-  if(run===offlineRun&&done===ids.length)$('#status').textContent='Ενημέρωση '+when(updated)+' · διαθέσιμα offline';
+  if(run===offlineRun&&done===ids.length)$('#status').textContent='Ενημέρωση '+when(updated)+' · ✓ offline';
 }
 addEventListener('online',()=>loadData());
 addEventListener('offline',()=>{$('#status').textContent='Εκτός σύνδεσης · '+when(updated)});
@@ -209,7 +213,7 @@ const fmt=d=>{if(!d)return'';const m=(Date.now()-d)/6e4;if(m<60)return Math.max(
 const unreadOf=f=>items.filter(i=>f(i)&&!readSet.has(i.id)).length;
 
 function renderSide(){
-  $('#srcs').innerHTML=Object.entries(G).map(([g,t])=>{
+  $('#srcs').innerHTML=`<button class="src${cur==='saved'?' on':''}" data-s="saved"><span class="dot" style="background:#f5c04a"></span><span class="n">★ Αποθηκευμένα</span><span class="c">${saved.size||''}</span></button>`+Object.entries(G).map(([g,t])=>{
     const ss=S.filter(s=>s.group===g);if(!ss.length)return'';
     const all=g==='news'?`<button class="src${cur==='all'?' on':''}" data-s="all"><span class="dot"></span><span class="n">Όλα τα άρθρα</span><span class="c">${unreadOf(i=>SM[i.s]?.group!=='blog')||''}</span></button>`
       :g!=='other'?`<button class="src${cur==='g-'+g?' on':''}" data-s="g-${g}"><span class="dot"></span><span class="n">Όλα: ${esc(t)}</span><span class="c">${unreadOf(i=>SM[i.s]?.group===g)||''}</span></button>`:'';
@@ -218,6 +222,7 @@ function renderSide(){
       :`<button class="src ${s.ok?'ok':'bad'}${cur===s.id?' on':''}" data-s="${s.id}"><span class="dot"></span><span class="n">${esc(s.name)}</span><span class="c">${unreadOf(i=>i.s===s.id)||''}</span></button>`).join('')+'</div>'}).join('');
 }
 function visible(){
+  if(cur==='saved'){let it=[...saved.values()].sort((a,b)=>b.at-a.at).map(o=>IM.get(o.id)||o);const q=$('#q').value.trim().toLowerCase();if(q)it=it.filter(i=>(i.t+' '+i.x).toLowerCase().includes(q));return it}
   let it=cur==='all'?items.filter(i=>SM[i.s]?.group!=='blog'):cur.startsWith('g-')?items.filter(i=>SM[i.s]?.group===cur.slice(2)):items.filter(i=>i.s===cur);
   const q=$('#q').value.trim().toLowerCase();
   if(q)it=it.filter(i=>(i.t+' '+i.x).toLowerCase().includes(q));
@@ -227,10 +232,10 @@ function visible(){
 function renderList(){
   const s=SM[cur];
   $('#rmsrc').hidden=!(SM[cur]&&SM[cur].ok!==null);
-  $('#title').textContent=cur==='all'?'Όλα τα άρθρα':cur.startsWith('g-')?G[cur.slice(2)]:s?.name||'Όλα τα άρθρα';
+  $('#title').textContent=cur==='saved'?'Αποθηκευμένα':cur==='all'?'Όλα τα άρθρα':cur.startsWith('g-')?G[cur.slice(2)]:s?.name||'Όλα τα άρθρα';
   const it=visible();
-  $('#items').innerHTML=it.length?it.map(i=>`<button class="it${readSet.has(i.id)?' read':''}${sel===i?' sel':''}" data-i="${esc(i.id)}"><span><div class="m"><b>${esc(SM[i.s]?.name)}</b><span>${fmt(i.d)}</span></div><h3>${esc(i.t)}</h3>${i.x?`<p>${esc(i.x)}</p>`:''}</span>${okUrl(i.img)?`<img src="${esc(i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</button>`).join('')
-    :`<div class="empty">${s&&s.ok===false?`Δεν βρέθηκε ροή RSS για αυτό το site. <a href="${esc(s.url)}" target="_blank" rel="noopener">Άνοιγμα στο site ↗</a>`:'Κανένα άρθρο.'}</div>`;
+  $('#items').innerHTML=it.length?it.map(i=>`<button class="it${readSet.has(i.id)?' read':''}${sel===i?' sel':''}" data-i="${esc(i.id)}"><span><div class="m"><b>${esc(sname(i))}</b><span>${fmt(i.d)}</span>${saved.has(i.id)?'<span class="star">★</span>':''}</div><h3>${esc(i.t)}</h3>${i.x?`<p>${esc(i.x)}</p>`:''}</span>${okUrl(i.img)?`<img src="${esc(i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</button>`).join('')
+    :`<div class="empty">${cur==='saved'?'Δεν έχεις αποθηκεύσει άρθρα ακόμα. Μέσα σε ένα άρθρο πάτα «☆ Αποθήκευση».':s&&s.ok===false?`Δεν βρέθηκε ροή RSS για αυτό το site. <a href="${esc(s.url)}" target="_blank" rel="noopener">Άνοιγμα στο site ↗</a>`:'Κανένα άρθρο.'}</div>`;
   observeList();
 }
 const listObs=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting&&e.rootBounds&&e.boundingClientRect.bottom<=e.rootBounds.top+1)markRead(e.target.dataset.i)}},{root:$('#items')});
@@ -257,8 +262,8 @@ function setCurrent(i){
 }
 function articleEl(i){
   const sec=document.createElement('article');sec.className='post';sec.dataset.i=i.id;
-  sec.innerHTML=`<div class="m"><b>${esc(SM[i.s]?.name)}</b> · ${i.d?esc(new Date(i.d).toLocaleString('el-GR',{dateStyle:'long',timeStyle:'short'})):''}</div><h1>${esc(i.t)}</h1>${okUrl(i.img)?`<img class="hero" src="${esc(i.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div class="acts">${okUrl(i.l)?`<a class="btn pri" href="${esc(i.l)}" target="_blank" rel="noopener">Άνοιγμα στο site ↗</a>`:''}<button class="btn share" data-share="${esc(i.id)}">Κοινοποίηση</button></div><div class="body"><p style="color:var(--mute)">Φόρτωση…</p></div>`;
-  getContent(i.s).then(m=>{
+  sec.innerHTML=`<div class="m"><b>${esc(sname(i))}</b> · ${i.d?esc(new Date(i.d).toLocaleString('el-GR',{dateStyle:'long',timeStyle:'short'})):''}</div><h1>${esc(i.t)}</h1>${okUrl(i.img)?`<img class="hero" src="${esc(i.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div class="acts">${okUrl(i.l)?`<a class="btn pri" href="${esc(i.l)}" target="_blank" rel="noopener">Άνοιγμα στο site ↗</a>`:''}<button class="btn save${saved.has(i.id)?' on':''}" data-save="${esc(i.id)}">${saved.has(i.id)?'★ Αποθηκευμένο':'☆ Αποθήκευση'}</button><button class="btn share" data-share="${esc(i.id)}">Κοινοποίηση</button></div><div class="body"><p style="color:var(--mute)">Φόρτωση…</p></div>`;
+  (saved.get(i.id)?.html?Promise.resolve({[i.id]:saved.get(i.id)}):getContent(i.s)).then(m=>{
     const c=m[i.id];const b=sec.querySelector('.body');
     b.replaceChildren(c?.html?sanitize(c.html):document.createTextNode(i.x||''));
     const hero=sec.querySelector('.hero');if(hero&&b.querySelector('img'))hero.remove();
@@ -276,12 +281,12 @@ function prevOf(i){const k=chainList.indexOf(i);return k<1?null:chainList[k-1]}
 function nextCard(n){
   const d=document.createElement('section');d.className='nextcard';
   if(!n){d.innerHTML='<div class="nc-end">Τέλος της λίστας</div>';return d}
-  d.innerHTML=`<div class="nc-hint"><span class="nc-arrow">↑</span> Συνέχισε το scroll για το επόμενο</div><button class="nc-box" data-next="${esc(n.id)}">${okUrl(n.img)?`<img src="${esc(n.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span class="nc-src">Επόμενο · ${esc(SM[n.s]?.name)}</span><span class="nc-t">${esc(n.t)}</span></button><div class="nc-bar"><i></i></div><div class="nc-trig" data-dir="1"></div>`;
+  d.innerHTML=`<div class="nc-hint"><span class="nc-arrow">↑</span> Συνέχισε το scroll για το επόμενο</div><button class="nc-box" data-next="${esc(n.id)}">${okUrl(n.img)?`<img src="${esc(n.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span class="nc-src">Επόμενο · ${esc(sname(n))}</span><span class="nc-t">${esc(n.t)}</span></button><div class="nc-bar"><i></i></div><div class="nc-trig" data-dir="1"></div>`;
   return d;
 }
 function prevCard(n){
   const d=document.createElement('section');d.className='prevcard';
-  d.innerHTML=`<div class="nc-trig" data-dir="-1"></div><div class="nc-bar"><i></i></div><button class="nc-box" data-prev="${esc(n.id)}"><span class="nc-src">Προηγούμενο · ${esc(SM[n.s]?.name)}</span><span class="nc-t">${esc(n.t)}</span></button><div class="nc-hint"><span class="nc-arrow down">↓</span> Συνέχισε το scroll προς τα πάνω για το προηγούμενο</div>`;
+  d.innerHTML=`<div class="nc-trig" data-dir="-1"></div><div class="nc-bar"><i></i></div><button class="nc-box" data-prev="${esc(n.id)}"><span class="nc-src">Προηγούμενο · ${esc(sname(n))}</span><span class="nc-t">${esc(n.t)}</span></button><div class="nc-hint"><span class="nc-arrow down">↓</span> Συνέχισε το scroll προς τα πάνω για το προηγούμενο</div>`;
   return d;
 }
 const trigObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&scrolled&&!busy){const d=+e.target.dataset.dir;const n=d>0?nextOf(sel):prevOf(sel);if(n)goTo(n,d)}},{root:$('#read'),threshold:1});
@@ -329,11 +334,22 @@ function openItem(id,push=true){
   trigObs.disconnect();render(i);
   renderSide();
 }
+/* Αποθηκευμένα: κρατούνται σε αυτή τη συσκευή μαζί με το κείμενό τους, ακόμα κι όταν φύγουν από τη ροή. */
+async function toggleSave(id){
+  const i=IM.get(id);if(!i)return;
+  if(saved.has(id))saved.delete(id);
+  else{const c=(await getContent(i.s).catch(()=>({})))[id]||saved.get(id)||{};
+    saved.set(id,{id:i.id,s:i.s,sn:sname(i),t:i.t,l:i.l,d:i.d,x:i.x,img:i.img,html:c.html||'',full:c.full||0,at:Date.now()})}
+  ls.set('saved',[...saved.values()]);
+  for(const b of document.querySelectorAll(`[data-save="${CSS.escape(id)}"]`)){const on=saved.has(id);b.classList.toggle('on',on);b.textContent=on?'★ Αποθηκευμένο':'☆ Αποθήκευση'}
+  renderSide();if(cur==='saved')renderList();else{const el=document.querySelector(`.it[data-i="${CSS.escape(id)}"] .m`);if(el){el.querySelector('.star')?.remove();if(saved.has(id))el.insertAdjacentHTML('beforeend','<span class="star">★</span>')}}
+}
 function step(d){const L=chain.length?chainList:visible();const k=L.indexOf(sel);const n=L[k+d];if(!n)return;if(chain.length&&document.body.classList.contains('reading'))goTo(n,d);else openItem(n.id,false)}
 function closeReader(){document.body.classList.remove('reading')}
 
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-next],[data-prev],[data-s],.it[data-i],[data-tog],#back,#menu,#scrim,#prev,#next,[data-share],#refresh');if(!t)return;
+  const t=e.target.closest('[data-next],[data-prev],[data-s],.it[data-i],[data-tog],#back,#menu,#scrim,#prev,#next,[data-share],[data-save],#refresh');if(!t)return;
+  if(t.dataset.save){toggleSave(t.dataset.save);return}
   if(t.dataset.next){const n=IM.get(t.dataset.next);if(n)goTo(n,1)}
   else if(t.dataset.prev){const n=IM.get(t.dataset.prev);if(n)goTo(n,-1)}
   else if(t.dataset.tog){const g=t.dataset.tog;closed.has(g)?closed.delete(g):closed.add(g);ls.set('closed',[...closed]);renderSide()}
@@ -352,7 +368,7 @@ $('#rmsrc').addEventListener('click',()=>{const s=SM[cur];if(!s)return;$('#rmnam
 $('#rmcancel').addEventListener('click',()=>$('#rmdlg').close());
 $('#rmform').addEventListener('submit',e=>{e.preventDefault();const s=SM[cur];$('#rmdlg').close();if(!s)return;
   hidden.add(s.id);ls.set('hidden',[...hidden]);
-  S=S.filter(x=>x.id!==s.id);delete SM[s.id];items=items.filter(i=>i.s!==s.id);IM=new Map(items.map(i=>[i.id,i]));
+  S=S.filter(x=>x.id!==s.id);delete SM[s.id];items=items.filter(i=>i.s!==s.id);IM=new Map(items.map(i=>[i.id,i]));for(const o of saved.values())if(!IM.has(o.id))IM.set(o.id,o);
   cur='all';history.replaceState(history.state,'','#all');sel=null;renderAll();
   const url=`https://github.com/${REPO}/issues/new?title=${encodeURIComponent('Αφαίρεση: '+s.name)}&body=${encodeURIComponent('id: '+s.id+'\nurl: '+s.url+'\n\n(Αίτημα από την εφαρμογή Ειδήσεις)')}`;
   const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove();
