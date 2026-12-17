@@ -92,24 +92,6 @@
   "id": "s9"
  },
  {
-  "name": "Antivirus Magazine",
-  "url": "https://avmag.gr/",
-  "group": "mag",
-  "feeds": [
-   "https://avmag.gr/feed/"
-  ],
-  "id": "s10"
- },
- {
-  "name": "Luben",
-  "url": "https://luben.tv/",
-  "group": "mag",
-  "feeds": [
-   "https://luben.tv/feed/"
-  ],
-  "id": "s11"
- },
- {
   "name": "Το Κουλούρι",
   "url": "https://www.tokoulouri.com/",
   "group": "mag",
@@ -262,24 +244,6 @@
   "id": "s28"
  },
  {
-  "name": "το πορτατίφ",
-  "url": "http://toportatif.blogspot.gr/?m=1",
-  "group": "blog",
-  "feeds": [
-   "https://toportatif.blogspot.com/feeds/posts/default?alt=rss"
-  ],
-  "id": "s29"
- },
- {
-  "name": "Άπιαστος Λέιζερ",
-  "url": "https://apiastosleizer.tumblr.com/",
-  "group": "blog",
-  "feeds": [
-   "https://apiastosleizer.tumblr.com/rss"
-  ],
-  "id": "s30"
- },
- {
   "name": "σημειωματαριο κηπων",
   "url": "https://simiomatariokipon.wordpress.com/",
   "group": "blog",
@@ -341,15 +305,6 @@
    "https://tokaranti.wordpress.com/feed/"
   ],
   "id": "s37"
- },
- {
-  "name": "Αχ Ελένη",
-  "url": "https://aheleni.wordpress.com/",
-  "group": "blog",
-  "feeds": [
-   "https://aheleni.wordpress.com/feed/"
-  ],
-  "id": "s38"
  },
  {
   "name": "Καλειδοσκόπιο",
