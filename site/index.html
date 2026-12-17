@@ -228,7 +228,7 @@ function openItem(id,push=true){
   $('#read').scrollTop=0;
   renderSide();
 }
-function step(d){const k=chainList.indexOf(sel);const n=chainList[k+d];if(n)openItem(n.id,false)}
+function step(d){const L=chain.length?chainList:visible();const k=L.indexOf(sel);const n=L[k+d];if(n)openItem(n.id,false)}
 function closeReader(){document.body.classList.remove('reading')}
 
 document.addEventListener('click',e=>{
@@ -250,7 +250,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* σάρωση από την αριστερή άκρη για επιστροφή */
 let sx=null;$('#read').addEventListener('touchstart',e=>{const x=e.touches[0].clientX;sx=x<30?x:null},{passive:true});
 $('#read').addEventListener('touchend',e=>{if(sx!==null&&e.changedTouches[0].clientX-sx>80)$('#back').click();sx=null},{passive:true});
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+if(navigator.serviceWorker?.controller){let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!done){done=true;location.reload()}})}
 loadData();
 }
 </script>
