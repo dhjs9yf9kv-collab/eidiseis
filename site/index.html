@@ -105,7 +105,9 @@ dialog::backdrop{background:#0009}
 #syncform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}#syncform p,#syncform ol{margin:0}#syncform .note{font-size:14px;color:var(--mute)}#syncform ol{padding-inline-start:20px}#syncform a{color:var(--acc)}#syncform label{display:grid;gap:6px;font-weight:600;font-size:15px}#tokin{height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg)}#syncform .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #syncdot.on{background:#5fd38a}#syncdot.err{background:#ff4a1c}
 #rmform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}#rmform p{margin:0}#rmform .note{font-size:14px;color:var(--mute)}#rmform .row{display:flex;gap:8px;justify-content:flex-end}
-#rmsrc[hidden]{display:none}
+#rmsrc[hidden],#favsrc[hidden]{display:none}
+#favsrc{font-size:22px;padding:0 12px;color:var(--acc)}
+.btn.ico{width:44px;padding:0;justify-content:center;font-size:20px}#menu{width:44px;justify-content:center;padding:0}
 #addform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}
 #addform label{display:grid;gap:6px;font-weight:600;font-size:15px}
 #addurl{height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg);font-weight:400}
@@ -146,7 +148,7 @@ dialog::backdrop{background:#0009}
   <div id="scrim"></div>
   <section id="list">
     <div id="bar">
-      <div class="row"><button class="btn" id="menu" aria-label="Πηγές">☰</button><h2 id="title">Όλα τα άρθρα</h2><button class="btn" id="rmsrc" hidden>Αφαίρεση</button><button class="btn pri" id="refresh">Ανανέωση</button></div>
+      <div class="row"><button class="btn" id="menu" aria-label="Πηγές">☰</button><h2 id="title">Όλα τα άρθρα</h2><button class="btn" id="favsrc" hidden aria-label="Αγαπημένο">♡</button><button class="btn ico" id="rmsrc" hidden aria-label="Αφαίρεση site" title="Αφαίρεση site">✕</button><button class="btn pri ico" id="refresh" aria-label="Ανανέωση" title="Ανανέωση">↻</button></div>
       <div class="row"><input id="q" type="search" placeholder="Αναζήτηση" enterkeyhint="search"></div>
       <div class="row" style="justify-content:space-between"><label class="chk"><input type="checkbox" id="unread"> Μόνο αδιάβαστα</label><span id="status">Φόρτωση…</span></div>
     </div>
@@ -193,10 +195,11 @@ const $=s=>document.querySelector(s);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const okUrl=u=>/^https?:\/\//i.test(u||'');
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let tomb=ls.get('savedDel',{}),saved=new Map(ls.get('saved',[]).map(o=>[o.id,o])),hidden=new Set(ls.get('hidden',[])),readSet=new Set(ls.get('read',[])),closed=new Set(ls.get('closed',['blog','other']));
+let favs=ls.get('favs',{}),tomb=ls.get('savedDel',{}),saved=new Map(ls.get('saved',[]).map(o=>[o.id,o])),hidden=new Set(ls.get('hidden',[])),readSet=new Set(ls.get('read',[])),closed=new Set(ls.get('closed',['blog','other']));
 let S=[],SM={},items=[],IM=new Map(),cur=location.hash.slice(1)||'all',sel=null,updated=0;
 const content={};
 const sname=i=>SM[i.s]?.name||i.sn||'';
+const isFav=id=>!!favs[id]?.on;
 
 async function loadData(){
   $('#status').textContent='Φόρτωση…';
@@ -227,7 +230,7 @@ const fmt=d=>{if(!d)return'';const m=(Date.now()-d)/6e4;if(m<60)return Math.max(
 const unreadOf=f=>items.filter(i=>f(i)&&!readSet.has(i.id)).length;
 
 function renderSide(){
-  $('#srcs').innerHTML=`<button class="src${cur==='saved'?' on':''}" data-s="saved"><span class="dot" style="background:#f5c04a"></span><span class="n">★ Read Later</span><span class="c">${saved.size||''}</span></button>`+Object.entries(G).map(([g,t])=>{
+  $('#srcs').innerHTML=`<button class="src${cur==='saved'?' on':''}" data-s="saved"><span class="dot" style="background:#f5c04a"></span><span class="n">★ Read Later</span><span class="c">${saved.size||''}</span></button><button class="src${cur==='favs'?' on':''}" data-s="favs"><span class="dot" style="background:var(--acc)"></span><span class="n">♥ Αγαπημένα</span><span class="c">${unreadOf(i=>isFav(i.s))||''}</span></button>`+Object.entries(G).map(([g,t])=>{
     const ss=S.filter(s=>s.group===g);if(!ss.length)return'';
     const all=g==='news'?`<button class="src${cur==='all'?' on':''}" data-s="all"><span class="dot"></span><span class="n">Όλα τα άρθρα</span><span class="c">${unreadOf(i=>SM[i.s]?.group!=='blog')||''}</span></button>`
       :g!=='other'?`<button class="src${cur==='g-'+g?' on':''}" data-s="g-${g}"><span class="dot"></span><span class="n">Όλα: ${esc(t)}</span><span class="c">${unreadOf(i=>SM[i.s]?.group===g)||''}</span></button>`:'';
@@ -237,7 +240,7 @@ function renderSide(){
 }
 function visible(){
   if(cur==='saved'){let it=[...saved.values()].sort((a,b)=>b.at-a.at).map(o=>IM.get(o.id)||o);const q=$('#q').value.trim().toLowerCase();if(q)it=it.filter(i=>(i.t+' '+i.x).toLowerCase().includes(q));return it}
-  let it=cur==='all'?items.filter(i=>SM[i.s]?.group!=='blog'):cur.startsWith('g-')?items.filter(i=>SM[i.s]?.group===cur.slice(2)):items.filter(i=>i.s===cur);
+  let it=cur==='favs'?items.filter(i=>isFav(i.s)):cur==='all'?items.filter(i=>SM[i.s]?.group!=='blog'):cur.startsWith('g-')?items.filter(i=>SM[i.s]?.group===cur.slice(2)):items.filter(i=>i.s===cur);
   const q=$('#q').value.trim().toLowerCase();
   if(q)it=it.filter(i=>(i.t+' '+i.x).toLowerCase().includes(q));
   if($('#unread').checked)it=it.filter(i=>!readSet.has(i.id)||i===sel);
@@ -245,11 +248,11 @@ function visible(){
 }
 function renderList(){
   const s=SM[cur];
-  $('#rmsrc').hidden=!(SM[cur]&&SM[cur].ok!==null);
-  $('#title').textContent=cur==='saved'?'Read Later':cur==='all'?'Όλα τα άρθρα':cur.startsWith('g-')?G[cur.slice(2)]:s?.name||'Όλα τα άρθρα';
+  $('#rmsrc').hidden=!(SM[cur]&&SM[cur].ok!==null);$('#favsrc').hidden=$('#rmsrc').hidden;if(SM[cur])$('#favsrc').textContent=isFav(cur)?'♥':'♡';
+  $('#title').textContent=cur==='saved'?'Read Later':cur==='favs'?'Αγαπημένα':cur==='all'?'Όλα τα άρθρα':cur.startsWith('g-')?G[cur.slice(2)]:s?.name||'Όλα τα άρθρα';
   const it=visible();
   $('#items').innerHTML=it.length?it.map(i=>`<button class="it${readSet.has(i.id)?' read':''}${sel===i?' sel':''}" data-i="${esc(i.id)}"><span><div class="m"><b>${esc(sname(i))}</b><span>${fmt(i.d)}</span>${saved.has(i.id)?'<span class="star">★</span>':''}</div><h3>${esc(i.t)}</h3>${i.x?`<p>${esc(i.x)}</p>`:''}</span>${okUrl(i.img)?`<img src="${esc(i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</button>`).join('')
-    :`<div class="empty">${cur==='saved'?'Η λίστα Read Later είναι άδεια. Μέσα σε ένα άρθρο πάτα το ☆.':s&&s.ok===false?`Δεν βρέθηκε ροή RSS για αυτό το site. <a href="${esc(s.url)}" target="_blank" rel="noopener">Άνοιγμα στο site ↗</a>`:'Κανένα άρθρο.'}</div>`;
+    :`<div class="empty">${cur==='favs'&&!Object.values(favs).some(f=>f.on)?'Δεν έχεις αγαπημένα sites ακόμα. Άνοιξε ένα site από το μενού και πάτα την καρδιά ♡ πάνω δεξιά.':cur==='saved'?'Η λίστα Read Later είναι άδεια. Μέσα σε ένα άρθρο πάτα το ☆.':s&&s.ok===false?`Δεν βρέθηκε ροή RSS για αυτό το site. <a href="${esc(s.url)}" target="_blank" rel="noopener">Άνοιγμα στο site ↗</a>`:'Κανένα άρθρο.'}</div>`;
   observeList();
 }
 const listObs=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting&&e.rootBounds&&e.boundingClientRect.bottom<=e.rootBounds.top+1)markRead(e.target.dataset.i)}},{root:$('#items')});
@@ -378,9 +381,11 @@ async function sync(){
     saved=new Map([...m.values()].map(o=>[o.id,o]));tomb=del;
     ls.set('saved',[...saved.values()]);ls.set('savedDel',tomb);
     for(const o of saved.values())if(!IM.has(o.id))IM.set(o.id,o);
-    const out={items:[...saved.values()].sort((a,b)=>b.at-a.at),del};
+    const rf=remote.favs||{};const mf={...rf};for(const[k,v]of Object.entries(favs))if(!mf[k]||v.at>mf[k].at)mf[k]=v;
+    favs=mf;ls.set('favs',favs);
+    const out={items:[...saved.values()].sort((a,b)=>b.at-a.at),del,favs};
     if(JSON.stringify(out)!==before){const w=await ghApi('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{[GIST_FILE]:{content:JSON.stringify(out)}}})});if(!w.ok)throw new Error('HTTP '+w.status)}
-    syncDot('on');renderSide();if(cur==='saved')renderList();
+    syncDot('on');renderSide();if(cur==='saved'||cur==='favs')renderList();if(SM[cur])$('#favsrc').textContent=isFav(cur)?'♥':'♡';
     for(const b of document.querySelectorAll('[data-save]')){const on=saved.has(b.dataset.save);b.classList.toggle('on',on);b.textContent=on?'★':'☆'}
     return true;
   }catch(e){syncDot('err');throw e}finally{syncing=false}
@@ -426,6 +431,7 @@ document.addEventListener('click',e=>{
 });
 addEventListener('popstate',()=>closeReader());
 /* Αφαίρεση site: κρύβεται αμέσως εδώ και ανοίγει αίτημα στο GitHub για οριστική αφαίρεση. */
+$('#favsrc').addEventListener('click',()=>{const s=SM[cur];if(!s)return;favs[s.id]={on:!isFav(s.id),at:Date.now()};ls.set('favs',favs);$('#favsrc').textContent=isFav(s.id)?'♥':'♡';renderSide();syncSoon()});
 $('#rmsrc').addEventListener('click',()=>{const s=SM[cur];if(!s)return;$('#rmname').textContent='«'+s.name+'»';$('#rmdlg').showModal()});
 $('#rmcancel').addEventListener('click',()=>$('#rmdlg').close());
 $('#rmform').addEventListener('submit',e=>{e.preventDefault();const s=SM[cur];$('#rmdlg').close();if(!s)return;
