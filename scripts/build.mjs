@@ -93,7 +93,7 @@ await pool(sources.filter((s) => s.feeds), 8, async (s) => {
     content[s.id][id] = html;
     items.push({ id, s: s.id, t: title, l: link, d, x: strip(html).slice(0, 300), img: image(it, html), len: strip(html).length });
   }
-  console.log('✓', s.name, feed.items.length);
+  console.log('✓', s.name, feed.items.length, used);
 });
 
 // Πλήρες κείμενο για άρθρα με σύντομη περίληψη: κρατάμε όσα βρήκαμε την προηγούμενη φορά.

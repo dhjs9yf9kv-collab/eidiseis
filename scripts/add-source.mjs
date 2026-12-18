@@ -5,7 +5,7 @@ import path from 'node:path';
 import { get, tryFeed, discover } from './lib.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const GROUPS = { news: 'Ειδήσεις', mag: 'Περιοδικά & πολιτισμός', blog: 'Blogs' };
+const GROUPS = { news: 'Ειδήσεις', mag: 'Περιοδικά & πολιτισμός', blog: 'Blogs', fincrime: 'Financial Crime' };
 const text = `${process.env.ISSUE_TITLE || ''}\n${process.env.ISSUE_BODY || ''}`;
 const out = async (msg, added = false) => {
   await fs.writeFile(path.join(ROOT, 'result.md'), msg + '\n\n---\n_Αυτόματο μήνυμα της εφαρμογής Ειδήσεις_');
@@ -18,7 +18,7 @@ if (!raw) { await out('Δεν βρήκα διεύθυνση (url) στο αίτ�
 if (!/^https?:\/\//i.test(raw)) raw = 'https://' + raw;
 let url;
 try { url = new URL(raw); } catch { await out(`Η διεύθυνση «${raw}» δεν είναι σωστή.`); process.exit(0); }
-const group = text.match(/group:\s*(news|mag|blog)/i)?.[1]?.toLowerCase() || 'news';
+const group = text.match(/group:\s*(news|mag|blog|fincrime)/i)?.[1]?.toLowerCase() || 'news';
 
 const file = path.join(ROOT, 'sources.json');
 const sources = JSON.parse(await fs.readFile(file, 'utf8'));

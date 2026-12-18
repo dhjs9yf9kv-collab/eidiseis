@@ -487,6 +487,27 @@
   "id": "s57"
  },
  {
+  "name": "EBA · European Banking Authority",
+  "url": "https://www.eba.europa.eu/publications-and-media/press-releases",
+  "group": "fincrime",
+  "feeds": [],
+  "id": "s64"
+ },
+ {
+  "name": "AMLA · Anti-Money Laundering Authority",
+  "url": "https://www.amla.europa.eu/news-media/news-articles_en",
+  "group": "fincrime",
+  "feeds": [],
+  "id": "s65"
+ },
+ {
+  "name": "FATF",
+  "url": "https://www.fatf-gafi.org/en/the-fatf/news.html",
+  "group": "fincrime",
+  "feeds": [],
+  "id": "s66"
+ },
+ {
   "name": "Βικιπαίδεια",
   "url": "https://el.wikipedia.org/wiki/%CE%A0%CF%8D%CE%BB%CE%B7:%CE%9A%CF%8D%CF%81%CE%B9%CE%B1",
   "group": "other",

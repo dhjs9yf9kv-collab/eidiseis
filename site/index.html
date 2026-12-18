@@ -172,6 +172,7 @@ dialog::backdrop{background:#0009}
       <label><input type="radio" name="grp" value="news" checked> Ειδήσεις</label>
       <label><input type="radio" name="grp" value="mag"> Περιοδικά & πολιτισμός</label>
       <label><input type="radio" name="grp" value="blog"> Blogs</label>
+      <label><input type="radio" name="grp" value="fincrime"> Financial Crime</label>
     </fieldset>
     <p class="note">Θα ανοίξει το GitHub με το αίτημα έτοιμο. Πάτα <b>Create</b> και σε 3–5 λεπτά το site θα εμφανιστεί εδώ. Αν δεν έχει άρθρα, θα σου το γράψει εκεί.</p>
     <div class="row"><button type="button" class="btn" id="addcancel">Άκυρο</button><button class="btn pri">Συνέχεια</button></div>
@@ -207,7 +208,7 @@ dialog::backdrop{background:#0009}
 <script src="purify.min.js"></script>
 <script>
 {
-const G={news:'Ειδήσεις',mag:'Περιοδικά & πολιτισμός',blog:'Blogs',other:'Άλλα (μόνο σύνδεσμοι)'};
+const G={news:'Ειδήσεις',mag:'Περιοδικά & πολιτισμός',blog:'Blogs',fincrime:'Financial Crime',other:'Άλλα (μόνο σύνδεσμοι)'};
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const okUrl=u=>/^https?:\/\//i.test(u||'');
