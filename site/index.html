@@ -374,7 +374,7 @@ function renderPaper(it){
     const n=g?it.filter(i=>gOf(SM[i.s])===g).length:0;
     return `${name?`<h3 class="np-sec"><span>${esc(name)}</span>${g?`<button class="np-more" data-s="g-${esc(g)}">Όλα τα άρθρα (${n}) ›</button>`:''}</h3>`:''}${head}${arr.length?`<div class="np-grid">${arr.map(i=>pcard(i)).join('')}</div>`:''}`};
   if(cur==='all'||cur==='favs'){
-    for(const[g]of[...GL,['_none']]){const arr=take(it,8,i=>gOf(SM[i.s])===g);body+=sec(gName(g),arr,g)}
+    for(const[g]of[...GL,['_none']]){const arr=take(it,10,i=>gOf(SM[i.s])===g);body+=sec(gName(g),arr,g)}
   }else body=sec('',take(it,80));
   $('#items').innerHTML=`<div class="np"><header class="np-mast"><div class="np-date">${esc(DAYS.format(new Date()))}</div><h1>${esc(title)}</h1><div class="np-date">${it.length} άρθρα${updated?' · ενημέρωση '+esc(when(updated)):''}</div></header>
     <section class="np-top">${lead?pcard(lead,'lead',true):''}<div class="np-side">${side.map(i=>pcard(i,'noimg',true)).join('')}</div></section>${body}</div>`;
