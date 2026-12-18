@@ -338,7 +338,7 @@ function renderSide(){
 }
 function visible(every){
   if(cur==='saved'){let it=[...saved.values()].sort((a,b)=>b.at-a.at).map(o=>IM.get(o.id)||o);const q=$('#q').value.trim().toLowerCase();if(q)it=it.filter(i=>(i.t+' '+i.x).toLowerCase().includes(q));return it}
-  let it=cur==='favs'?items.filter(i=>isFav(i.s)):cur==='all'?items.filter(i=>gOf(SM[i.s])!=='blog'):cur.startsWith('g-')?items.filter(i=>gOf(SM[i.s])===cur.slice(2)):items.filter(i=>i.s===cur);
+  let it=cur==='favs'?items.filter(i=>isFav(i.s)):cur==='all'?(paper?items:items.filter(i=>gOf(SM[i.s])!=='blog')):cur.startsWith('g-')?items.filter(i=>gOf(SM[i.s])===cur.slice(2)):items.filter(i=>i.s===cur);
   const q=$('#q').value.trim().toLowerCase();
   if(q)it=it.filter(i=>(i.t+' '+i.x).toLowerCase().includes(q));
   if(every)return it;
@@ -366,8 +366,10 @@ function pcard(i,cls='',ex=false){const h=cls.includes('lead')?'h2':'h3';
 function renderPaper(it){
   const used=new Set(),take=(arr,n,f=()=>true)=>{const o=[];for(const i of arr){if(o.length>=n)break;if(!used.has(i.id)&&f(i)){o.push(i);used.add(i.id)}}return o};
   const title=$('#title').textContent;
-  const lead=take(it.slice(0,20),1,i=>okUrl(i.img))[0]||take(it,1)[0];
-  const side=take(it,4);
+  // Στο πρωτοσέλιδο τα blogs έχουν δική τους ενότητα, όχι θέση στα κύρια θέματα.
+  const nb=i=>cur!=='all'||gOf(SM[i.s])!=='blog';
+  const lead=take(it.filter(nb).slice(0,20),1,i=>okUrl(i.img))[0]||take(it,1,nb)[0];
+  const side=take(it,4,nb);
   let body='';
   const sec=(name,arr,g)=>{if(!arr.length)return'';const f=arr.findIndex(i=>okUrl(i.img));const fi=f<0?null:arr.splice(f,1)[0];
     const head=fi?`<div class="np-top np-st">${pcard(fi,'feat',true)}<div class="np-side">${arr.splice(0,3).map(i=>pcard(i,'noimg',true)).join('')}</div></div>`:'';
