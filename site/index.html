@@ -122,7 +122,7 @@ dialog::backdrop{background:#0009}
 #catform .row,#siteform .row{display:flex;gap:8px;justify-content:flex-end}
 #catlist{display:grid;gap:6px}.catrow,.catnew{display:flex;gap:8px}
 .catrow input,.catnew input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink)}
-.catrow .btn{width:auto;min-width:44px;justify-content:center}.catrow .btn.sure{background:var(--err);border-color:var(--err);color:#fff}
+.catrow .btn{width:auto;min-width:40px;padding:0 8px;justify-content:center}.catrow .btn:disabled{opacity:.3}.catrow .btn.sure{background:var(--err);border-color:var(--err);color:#fff}
 #sitegrps,#addgrps{border:0;padding:0;margin:0;display:grid;gap:4px}#sitegrps legend,#addgrps legend{font-weight:600;font-size:15px;margin-bottom:4px}
 #sitegrps label,#addform #addgrps label{display:flex;align-items:center;gap:10px;font-weight:400;min-height:40px}
 #sitegrps input,#addgrps input{accent-color:var(--acc);width:18px;height:18px}
@@ -236,7 +236,7 @@ body.paper #art{max-width:760px;margin:0 auto}
 <dialog id="catdlg">
   <form id="catform" method="dialog">
     <h2>Κατηγορίες</h2>
-    <p class="note">Άλλαξε το όνομα πατώντας πάνω του. Με το ✕ σβήνεις μια κατηγορία· τα sites της πάνε στο «Χωρίς κατηγορία». Για να αλλάξεις την κατηγορία ενός site, άνοιξέ το και πάτα το ⋯ πάνω δεξιά.</p>
+    <p class="note">Άλλαξε το όνομα πατώντας πάνω του και τη σειρά με τα ↑ ↓. Με το ✕ σβήνεις μια κατηγορία· τα sites της πάνε στο «Χωρίς κατηγορία». Για να αλλάξεις την κατηγορία ενός site, άνοιξέ το και πάτα το ⋯ πάνω δεξιά.</p>
     <div id="catlist"></div>
     <div class="catnew"><input id="catname" type="text" placeholder="Νέα κατηγορία" autocomplete="off"><button type="button" class="btn pri" id="catadd">Προσθήκη</button></div>
     <div class="row"><button class="btn">Τέλος</button></div>
@@ -287,7 +287,8 @@ let cats=Object.assign({g:{},mv:{}},ls.get('cats',{}));
 function groups(){const out=[];
   for(const[k,n]of Object.entries(G)){const c=cats.g[k];if(!c?.del)out.push([k,c?.n||n])}
   for(const[k,c]of Object.entries(cats.g).sort((a,b)=>a[1].c-b[1].c))if(!(k in G)&&!c.del)out.push([k,c.n]);
-  return out}
+  const ord=cats.order?.list||[],pos=k=>{const j=ord.indexOf(k);return j<0?1e6:j};
+  return out.map((g,j)=>[g,j]).sort((a,b)=>pos(a[0][0])-pos(b[0][0])||a[1]-b[1]).map(x=>x[0])}
 let GL=new Map(groups());
 const gName=k=>k==='_none'?'Χωρίς κατηγορία':GL.get(k)||k;
 const gOf=s=>{if(!s)return'';const m=cats.mv[s.id];if(m&&GL.has(m.g))return m.g;return GL.has(s.group)?s.group:'_none'};
@@ -508,6 +509,7 @@ async function sync(){
     favs=mf;ls.set('favs',favs);
     const rc=remote.cats||{},mc={g:{...(rc.g||{})},mv:{...(rc.mv||{})}};
     for(const k of['g','mv'])for(const[id,v]of Object.entries(cats[k]))if(!mc[k][id]||v.at>mc[k][id].at)mc[k][id]=v;
+    mc.order=(cats.order?.at||0)>(rc.order?.at||0)?cats.order:rc.order;if(!mc.order)delete mc.order;
     cats=mc;ls.set('cats',cats);GL=new Map(groups());
     const out={items:[...saved.values()].sort((a,b)=>b.at-a.at),del,favs,cats};
     if(JSON.stringify(out)!==before){const w=await ghApi('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{[GIST_FILE]:{content:JSON.stringify(out)}}})});if(!w.ok)throw new Error('HTTP '+w.status)}
@@ -593,11 +595,15 @@ $('#rmsrc').addEventListener('click',()=>{const s=SM[cur];if(!s)return;$('#siten
 $('#sitegrps').addEventListener('change',e=>{const s=SM[cur];if(!s)return;cats.mv[s.id]={g:e.target.value,at:Date.now()};saveCats();closed.delete(e.target.value);ls.set('closed',[...closed]);renderSide();renderList()});
 $('#siterm').addEventListener('click',()=>{const s=SM[cur];$('#sitedlg').close();if(!s)return;$('#rmname').textContent='«'+s.name+'»';$('#rmdlg').showModal()});
 /* Διαχείριση κατηγοριών. */
-function renderCats(){$('#catlist').innerHTML=[...GL].map(([k,n])=>`<div class="catrow"><input value="${esc(n)}" data-ck="${esc(k)}" aria-label="Όνομα κατηγορίας"><button type="button" class="btn" data-cdel="${esc(k)}" aria-label="Διαγραφή">✕</button></div>`).join('')}
+function renderCats(){$('#catlist').innerHTML=[...GL].map(([k,n],j)=>`<div class="catrow"><input value="${esc(n)}" data-ck="${esc(k)}" aria-label="Όνομα κατηγορίας"><button type="button" class="btn" data-cmv="-1" data-k="${esc(k)}" aria-label="Πιο πάνω"${j===0?' disabled':''}>↑</button><button type="button" class="btn" data-cmv="1" data-k="${esc(k)}" aria-label="Πιο κάτω"${j===GL.size-1?' disabled':''}>↓</button><button type="button" class="btn" data-cdel="${esc(k)}" aria-label="Διαγραφή">✕</button></div>`).join('')}
 $('#catsbtn').addEventListener('click',()=>{document.body.classList.remove('menu');GL=new Map(groups());renderCats();$('#catname').value='';$('#catdlg').showModal()});
 $('#catlist').addEventListener('change',e=>{const k=e.target.dataset.ck;if(!k)return;const n=e.target.value.trim();if(!n){e.target.value=gName(k);return}
   cats.g[k]={...(cats.g[k]||{}),n,at:Date.now(),c:cats.g[k]?.c||0,del:false};saveCats();renderSide();renderList()});
-$('#catlist').addEventListener('click',e=>{const b=e.target.closest('[data-cdel]');if(!b)return;const k=b.dataset.cdel;
+$('#catlist').addEventListener('click',e=>{const mv=e.target.closest('[data-cmv]');
+  if(mv){const L=[...GL.keys()],j=L.indexOf(mv.dataset.k),n=j+ +mv.dataset.cmv;if(j<0||n<0||n>=L.length)return;[L[j],L[n]]=[L[n],L[j]];
+    cats.order={list:L,at:Date.now()};saveCats();renderCats();renderSide();if(paper)renderList();
+    const nb=document.querySelector(`#catlist [data-cmv="${mv.dataset.cmv}"][data-k="${CSS.escape(mv.dataset.k)}"]`);(nb&&!nb.disabled?nb:document.querySelector(`#catlist [data-k="${CSS.escape(mv.dataset.k)}"]:not([disabled])`))?.focus();return}
+  const b=e.target.closest('[data-cdel]');if(!b)return;const k=b.dataset.cdel;
   if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Διαγραφή;';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='✕'}},4000);return}
   cats.g[k]={...(cats.g[k]||{}),n:gName(k),at:Date.now(),del:true};if(cur==='g-'+k){cur='all';history.replaceState(history.state,'','#all')}
   saveCats();renderCats();renderSide();renderList()});
