@@ -198,7 +198,7 @@ body.paper #art{max-width:760px;margin:0 auto}
 <div id="app">
   <nav id="side">
     <div id="brand"><h1>Ειδή<span>σεις</span></h1><p>Τα sites από τους σελιδοδείκτες σου</p></div>
-    <button class="src" id="syncbtn"><span class="dot" id="syncdot"></span><span class="n">⇅ Συγχρονισμός Read Later</span></button>
+    <button class="src" id="syncbtn"><span class="dot" id="syncdot"></span><span class="n">⇅ Συγχρονισμός</span></button>
     <button class="src" id="addsrc"><span class="dot" style="background:var(--acc)"></span><span class="n">+ Προσθήκη site</span></button>
     <button class="src" id="catsbtn"><span class="dot" style="background:var(--acc)"></span><span class="n">✎ Κατηγορίες</span></button>
     <div id="srcs"></div>
@@ -252,8 +252,8 @@ body.paper #art{max-width:760px;margin:0 auto}
 <dialog id="syncdlg">
   <form id="syncform">
     <h2>Συγχρονισμός</h2>
-    <p class="note">Η λίστα Read Later συγχρονίζεται μέσω του GitHub σου, σε ένα ιδιωτικό αρχείο (secret gist). Χρειάζεται ένα «κλειδί» που φτιάχνεις μία φορά και το βάζεις σε κάθε συσκευή.</p>
-    <ol class="note"><li><a id="tokenlink" target="_blank" rel="noopener">Φτιάξε το κλειδί εδώ ↗</a>: κάτω-κάτω πάτα <b>Generate token</b> και αντίγραψέ το.</li><li>Επικόλλησέ το εδώ και πάτα «Σύνδεση». Κάνε το ίδιο στο Mac.</li></ol>
+    <p class="note">Read Later, Αγαπημένα, κατηγορίες, διαβασμένα άρθρα, αφαιρεμένα sites και ρυθμίσεις εμφάνισης συγχρονίζονται μέσω του GitHub σου, σε ένα ιδιωτικό αρχείο (secret gist). Χρειάζεται ένα «κλειδί» που φτιάχνεις μία φορά και το βάζεις σε κάθε συσκευή.</p>
+    <ol class="note"><li><a id="tokenlink" target="_blank" rel="noopener">Φτιάξε το κλειδί εδώ ↗</a>: κάτω-κάτω πάτα <b>Generate token</b> και αντίγραψέ το.</li><li>Επικόλλησέ το εδώ και πάτα «Σύνδεση». Κάνε το ίδιο σε κάθε συσκευή (iPhone, Mac, iPad).</li></ol>
     <label>Κλειδί GitHub<input id="tokin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_…"></label>
     <p class="note" id="syncmsg"></p>
     <div class="row"><button type="button" class="btn" id="syncout">Αποσύνδεση</button><button type="button" class="btn" id="syncclose">Κλείσιμο</button><button class="btn pri" id="syncgo">Σύνδεση</button></div>
@@ -279,6 +279,11 @@ const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 let favs=ls.get('favs',{}),tomb=ls.get('savedDel',{}),saved=new Map(ls.get('saved',[]).map(o=>[o.id,o])),hidden=new Set(ls.get('hidden',[])),readSet=new Set(ls.get('read',[])),closed=new Set(ls.get('closed',['blog','other']));
 if(ls.get('noside',false))document.body.classList.add('noside');
 let undoT=0,undoIds=[];
+/* Διαβασμένα με χρόνο: θετικός = διαβάστηκε τότε, αρνητικός = ξανάγινε αδιάβαστο τότε (για σωστό συγχρονισμό). */
+let rd=new Map(ls.get('rd',null)||[...readSet].map(id=>[id,1]));readSet=new Set([...rd].filter(x=>x[1]>0).map(x=>x[0]));
+/* Ρυθμίσεις εμφάνισης που συγχρονίζονται. */
+let prefsAt=ls.get('prefsAt',0);
+function prefChanged(){prefsAt=Date.now();ls.set('prefsAt',prefsAt);syncSoon()}
 let paper=ls.get('paper',false);if(paper)document.body.classList.add('paper');
 const narrow=()=>matchMedia('(max-width:1000px)').matches||document.body.classList.contains('paper');
 let cats=Object.assign({g:{},mv:{}},ls.get('cats',{}));
@@ -381,7 +386,7 @@ function renderPaper(it){
   $('#items').innerHTML=`<div class="np"><header class="np-mast"><div class="np-date">${esc(DAYS.format(new Date()))}</div><h1>${esc(title)}</h1><div class="np-date">${it.length} άρθρα${updated?' · ενημέρωση '+esc(when(updated)):''}</div></header>
     <section class="np-top">${lead?pcard(lead,'lead',true):''}<div class="np-side">${side.map(i=>pcard(i,'noimg',true)).join('')}</div></section>${body}</div>`;
 }
-$('#paperbtn').addEventListener('click',()=>{paper=!paper;ls.set('paper',paper);document.body.classList.toggle('paper',paper);$('#paperbtn').classList.toggle('on',paper);if(!paper&&!sel)welcome();closeReader();renderList();$('#items').scrollTop=0});
+$('#paperbtn').addEventListener('click',()=>{paper=!paper;ls.set('paper',paper);prefChanged();document.body.classList.toggle('paper',paper);$('#paperbtn').classList.toggle('on',paper);if(!paper&&!sel)welcome();closeReader();renderList();$('#items').scrollTop=0});
 $('#paperbtn').classList.toggle('on',paper);
 function renderAll(){renderSide();renderList();if(!sel)welcome()}
 function welcome(){if(narrow())return;$('#art').innerHTML=`<div class="empty"><div class="big">${S.filter(s=>s.ok).length}</div><h2>πηγές από τους σελιδοδείκτες σου, σε μία ροή</h2><p>Τα άρθρα ανανεώνονται αυτόματα κάθε 30 λεπτά. Διάλεξε ένα από τη λίστα.</p><p style="font-size:14px">Στο πληκτρολόγιο: <b>j</b>/<b>k</b> επόμενο/προηγούμενο άρθρο.</p></div>`}
@@ -396,8 +401,8 @@ function sanitize(html){
   for(const im of frag.querySelectorAll('img')){const u=im.getAttribute('data-src')||im.getAttribute('src');if(!okUrl(u)||/pixel|stats\.wordpress|feedburner/i.test(u)){im.remove();continue}im.src=u;im.loading='lazy';im.referrerPolicy='no-referrer';im.setAttribute('onerror','this.remove()')}
   return frag;
 }
-function markRead(id){if(readSet.has(id))return;readSet.add(id);saveRead();for(const el of document.querySelectorAll(`#items [data-i="${CSS.escape(id)}"]`))el.classList.add('read')}
-let saveT,sideT;function saveRead(){clearTimeout(saveT);saveT=setTimeout(()=>ls.set('read',[...readSet].slice(-6000)),400);clearTimeout(sideT);sideT=setTimeout(renderSide,600)}
+function markRead(id){if(readSet.has(id))return;readSet.add(id);rd.set(id,Date.now());saveRead();for(const el of document.querySelectorAll(`#items [data-i="${CSS.escape(id)}"]`))el.classList.add('read')}
+let saveT,sideT;function saveRead(){clearTimeout(saveT);saveT=setTimeout(()=>{if(rd.size>5000)rd=new Map([...rd].sort((a,b)=>Math.abs(a[1])-Math.abs(b[1])).slice(-5000));ls.set('rd',[...rd]);syncSoon(8000)},400);clearTimeout(sideT);sideT=setTimeout(renderSide,600)}
 function setCurrent(i){
   if(sel===i)return;sel=i;markRead(i.id);
   for(const el of document.querySelectorAll('.it.sel'))el.classList.remove('sel');
@@ -513,21 +518,39 @@ async function sync(){
     for(const k of['g','mv'])for(const[id,v]of Object.entries(cats[k]))if(!mc[k][id]||v.at>mc[k][id].at)mc[k][id]=v;
     mc.order=(cats.order?.at||0)>(rc.order?.at||0)?cats.order:rc.order;if(!mc.order)delete mc.order;
     cats=mc;ls.set('cats',cats);GL=new Map(groups());
-    const out={items:[...saved.values()].sort((a,b)=>b.at-a.at),del,favs,cats};
+    // Διαβασμένα: για κάθε άρθρο κρατάμε την πιο πρόσφατη αλλαγή (διαβάστηκε / ξανάγινε αδιάβαστο).
+    const before_rd=readSet.size,mr=new Map(remote.rd||[]);for(const[k,v]of rd){const c=mr.get(k);if(c===undefined||Math.abs(v)>Math.abs(c))mr.set(k,v)}
+    rd=new Map([...mr].sort((a,b)=>Math.abs(a[1])-Math.abs(b[1])).slice(-5000));ls.set('rd',[...rd]);
+    const nrs=new Set([...rd].filter(x=>x[1]>0).map(x=>x[0]));const rdChanged=nrs.size!==before_rd||[...nrs].some(k=>!readSet.has(k));readSet=nrs;
+    // Αφαιρεμένα sites: ένωση.
+    const hb=hidden.size;for(const h of remote.hidden||[])hidden.add(h);ls.set('hidden',[...hidden]);const hidChanged=hidden.size!==hb;
+    // Ρυθμίσεις εμφάνισης: κερδίζει η πιο πρόσφατη.
+    let prefs={typo,typoL,paper,closed:[...closed],noside:document.body.classList.contains('noside'),unread:$('#unread').checked,at:prefsAt};
+    const rp=remote.prefs;if(rp&&rp.at>prefsAt){prefs=rp;applyPrefs(rp)}
+    const out={items:[...saved.values()].sort((a,b)=>b.at-a.at),del,favs,cats,rd:[...rd],hidden:[...hidden],prefs};
+    if(hidChanged)applyHidden();
     if(JSON.stringify(out)!==before){const w=await ghApi('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{[GIST_FILE]:{content:JSON.stringify(out)}}})});if(!w.ok)throw new Error('HTTP '+w.status)}
     syncDot('on');renderSide();renderList();if(SM[cur])$('#favsrc').textContent=isFav(cur)?'♥':'♡';
     for(const b of document.querySelectorAll('[data-save]')){const on=saved.has(b.dataset.save);b.classList.toggle('on',on);b.textContent=on?'★':'☆'}
     return true;
   }catch(e){syncDot('err');throw e}finally{syncing=false}
 }
-function syncSoon(){clearTimeout(syncT);syncT=setTimeout(()=>sync().catch(()=>{}),1500)}
+function applyHidden(){S=S.filter(x=>!hidden.has(x.id));SM=Object.fromEntries(S.map(s=>[s.id,s]));items=items.filter(i=>SM[i.s]);IM=new Map(items.map(i=>[i.id,i]));for(const o of saved.values())if(!IM.has(o.id))IM.set(o.id,o);
+  if(!SM[cur]&&/^s\d+$/.test(cur)){cur='all';history.replaceState(history.state,'','#all')}}
+function applyPrefs(p){prefsAt=p.at;ls.set('prefsAt',prefsAt);
+  if(p.typo)typo=Object.assign(typo,p.typo);if(p.typoL)typoL=Object.assign(typoL,p.typoL);applyTypo();
+  if(typeof p.paper==='boolean'&&p.paper!==paper){paper=p.paper;ls.set('paper',paper);document.body.classList.toggle('paper',paper);$('#paperbtn').classList.toggle('on',paper);if(!paper&&!sel)welcome()}
+  if(Array.isArray(p.closed)){closed=new Set(p.closed);ls.set('closed',p.closed)}
+  if(typeof p.noside==='boolean'){document.body.classList.toggle('noside',p.noside);ls.set('noside',p.noside)}
+  if(typeof p.unread==='boolean'){$('#unread').checked=p.unread;ls.set('unreadOnly',p.unread)}}
+function syncSoon(ms=1500){clearTimeout(syncT);syncT=setTimeout(()=>sync().catch(()=>{}),ms)}
 $('#tokenlink').href='https://github.com/settings/tokens/new?scopes=gist&description='+encodeURIComponent('Ειδήσεις Read Later');
-$('#syncbtn').addEventListener('click',()=>{document.body.classList.remove('menu');$('#tokin').value='';$('#syncmsg').textContent=ghTok?'Συνδεδεμένο ✓ Η λίστα συγχρονίζεται.':'';$('#syncout').hidden=!ghTok;$('#syncdlg').showModal()});
+$('#syncbtn').addEventListener('click',()=>{document.body.classList.remove('menu');$('#tokin').value='';$('#syncmsg').textContent=ghTok?'Συνδεδεμένο ✓ Όλα συγχρονίζονται.':'';$('#syncout').hidden=!ghTok;$('#syncdlg').showModal()});
 $('#syncclose').addEventListener('click',()=>$('#syncdlg').close());
-$('#syncout').addEventListener('click',()=>{ghTok='';gistId='';ls.set('ghToken','');ls.set('gistId','');syncDot('');$('#syncmsg').textContent='Αποσυνδέθηκε. Η λίστα μένει σε αυτή τη συσκευή.';$('#syncout').hidden=true});
+$('#syncout').addEventListener('click',()=>{ghTok='';gistId='';ls.set('ghToken','');ls.set('gistId','');syncDot('');$('#syncmsg').textContent='Αποσυνδέθηκε. Ό,τι έχεις μένει σε αυτή τη συσκευή.';$('#syncout').hidden=true});
 $('#syncform').addEventListener('submit',async e=>{e.preventDefault();const v=$('#tokin').value.trim();if(!v)return;
   $('#syncmsg').textContent='Σύνδεση…';const prev=ghTok;ghTok=v;
-  try{const r=await ghApi('/user');if(!r.ok)throw new Error('auth');ls.set('ghToken',ghTok);await sync();$('#syncmsg').textContent='Συνδέθηκε ✓ Η λίστα συγχρονίστηκε.';$('#syncout').hidden=false;$('#tokin').value='';setTimeout(()=>$('#syncdlg').close(),1500)}
+  try{const r=await ghApi('/user');if(!r.ok)throw new Error('auth');ls.set('ghToken',ghTok);await sync();$('#syncmsg').textContent='Συνδέθηκε ✓ Όλα συγχρονίστηκαν.';$('#syncout').hidden=false;$('#tokin').value='';setTimeout(()=>$('#syncdlg').close(),1500)}
   catch(err){ghTok=prev;$('#syncmsg').textContent=err.message==='auth'?'Το κλειδί δεν δούλεψε. Έλεγξε ότι το αντέγραψες ολόκληρο και ότι έχει τσεκαρισμένο το «gist».':'Δεν ολοκληρώθηκε ο συγχρονισμός ('+err.message+'). Δοκίμασε ξανά.'}
 });
 /* Αποθηκευμένα: κρατούνται σε αυτή τη συσκευή μαζί με το κείμενό τους, ακόμα κι όταν φύγουν από τη ροή. */
@@ -553,9 +576,9 @@ function applyTypo(){const r=document.documentElement.style;
   ls.set('typo',typo);ls.set('typoL',typoL)}
 $('#fflist').innerHTML='<legend style="font-weight:600;margin-bottom:6px">Γραμματοσειρά</legend>'+FONTS.map(([k,n,css])=>`<label style="font-family:${css.replace(/"/g,"'")}"><input type="radio" name="ff" value="${k}"> ${n}</label>`).join('');
 const tcur=()=>tmode==='list'?typoL:typo;
-$('#fflist').addEventListener('change',e=>{tcur().f=e.target.value;applyTypo()});
-$('#fsminus').addEventListener('click',()=>{const t=tcur();t.s=Math.max(tmode==='list'?13:14,t.s-1);applyTypo()});
-$('#fsplus').addEventListener('click',()=>{const t=tcur();t.s=Math.min(tmode==='list'?26:30,t.s+1);applyTypo()});
+$('#fflist').addEventListener('change',e=>{tcur().f=e.target.value;applyTypo();prefChanged()});
+$('#fsminus').addEventListener('click',()=>{const t=tcur();t.s=Math.max(tmode==='list'?13:14,t.s-1);applyTypo();prefChanged()});
+$('#fsplus').addEventListener('click',()=>{const t=tcur();t.s=Math.min(tmode==='list'?26:30,t.s+1);applyTypo();prefChanged()});
 function openTypo(mode){tmode=mode==='list'?'list':'art';$('#fonttitle').textContent=tmode==='list'?'Λίστα άρθρων':'Κείμενο άρθρου';
   for(const r of document.querySelectorAll('#fflist input'))r.checked=r.value===tcur().f;applyTypo();$('#fontdlg').showModal()}
 applyTypo();
@@ -568,11 +591,11 @@ document.addEventListener('click',e=>{
   if(t.dataset.aa){openTypo(t.dataset.aa);return}
   if(t.dataset.next){const n=IM.get(t.dataset.next);if(n)goTo(n,1)}
   else if(t.dataset.prev){const n=IM.get(t.dataset.prev);if(n)goTo(n,-1)}
-  else if(t.dataset.tog){const g=t.dataset.tog;closed.has(g)?closed.delete(g):closed.add(g);ls.set('closed',[...closed]);renderSide()}
+  else if(t.dataset.tog){const g=t.dataset.tog;closed.has(g)?closed.delete(g):closed.add(g);ls.set('closed',[...closed]);prefChanged();renderSide()}
   else if(t.dataset.s){cur=t.dataset.s;history.replaceState(history.state,'','#'+cur);document.body.classList.remove('menu');renderSide();renderList();$('#items').scrollTop=0}
   else if(t.dataset.i)openItem(t.dataset.i);
   else if(t.id==='back'){history.state?.r===1?history.back():closeReader()}
-  else if(t.id==='menu'){if(matchMedia('(max-width:700px)').matches)document.body.classList.add('menu');else{const n=document.body.classList.toggle('noside');ls.set('noside',n)}}
+  else if(t.id==='menu'){if(matchMedia('(max-width:700px)').matches)document.body.classList.add('menu');else{const n=document.body.classList.toggle('noside');ls.set('noside',n);prefChanged()}}
   else if(t.id==='scrim')document.body.classList.remove('menu');
   else if(t.id==='prev')step(-1);else if(t.id==='next')step(1);
   else if(t.dataset.share){const it=IM.get(t.dataset.share);if(!it)return;const d={title:it.t,url:it.l};if(navigator.share)navigator.share(d).catch(()=>{});else navigator.clipboard?.writeText(it.l).then(()=>{t.textContent='Αντιγράφηκε'})}
@@ -584,9 +607,9 @@ $('#favsrc').addEventListener('click',()=>{const s=SM[cur];if(!s)return;favs[s.i
 /* Mark all as read: σημειώνει όλα τα άρθρα της τρέχουσας λίστας· για λίγα δευτερόλεπτα μπορείς να το αναιρέσεις. */
 $('#markall').addEventListener('click',()=>{
   const b=$('#markall');
-  if(undoT){clearTimeout(undoT);undoT=0;for(const id of undoIds)readSet.delete(id);undoIds=[];saveRead();renderList();return}
+  if(undoT){clearTimeout(undoT);undoT=0;{const now=Date.now();for(const id of undoIds){readSet.delete(id);rd.set(id,-now)}}undoIds=[];saveRead();renderList();return}
   undoIds=visible(true).filter(i=>!readSet.has(i.id)).map(i=>i.id);if(!undoIds.length)return;
-  for(const id of undoIds)readSet.add(id);saveRead();
+  {const now=Date.now();for(const id of undoIds){readSet.add(id);rd.set(id,now)}}saveRead();
   undoT=setTimeout(()=>{undoT=0;undoIds=[];renderList()},6000);
   renderList();b.textContent='↶ Αναίρεση';b.hidden=false;
 });
@@ -615,7 +638,7 @@ $('#catadd').addEventListener('click',addCat);
 $('#catname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addCat()}});
 $('#rmcancel').addEventListener('click',()=>$('#rmdlg').close());
 $('#rmform').addEventListener('submit',e=>{e.preventDefault();const s=SM[cur];$('#rmdlg').close();if(!s)return;
-  hidden.add(s.id);ls.set('hidden',[...hidden]);
+  hidden.add(s.id);ls.set('hidden',[...hidden]);syncSoon();
   S=S.filter(x=>x.id!==s.id);delete SM[s.id];items=items.filter(i=>i.s!==s.id);IM=new Map(items.map(i=>[i.id,i]));for(const o of saved.values())if(!IM.has(o.id))IM.set(o.id,o);
   cur='all';history.replaceState(history.state,'','#all');sel=null;renderAll();
   const url=`https://github.com/${REPO}/issues/new?title=${encodeURIComponent('Αφαίρεση: '+s.name)}&body=${encodeURIComponent('id: '+s.id+'\nurl: '+s.url+'\n\n(Αίτημα από την εφαρμογή Ειδήσεις)')}`;
@@ -635,9 +658,9 @@ $('#addform').addEventListener('submit',e=>{e.preventDefault();
   $('#adddlg').close();
   const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove();
 });
-$('#q').addEventListener('input',renderList);$('#unread').addEventListener('change',renderList);
+$('#q').addEventListener('input',renderList);$('#unread').checked=ls.get('unreadOnly',false);$('#unread').addEventListener('change',()=>{ls.set('unreadOnly',$('#unread').checked);prefChanged();renderList()});
 document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='j')step(1);else if(e.key==='k')step(-1);else if(e.key==='Escape')closeReader()});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-updated>20*60e3)loadData()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(Date.now()-updated>20*60e3)loadData();else if(ghTok)sync().catch(()=>{})});
 /* Σύρσιμο: από την αριστερή άκρη = πίσω στη λίστα, αλλού αριστερά = επόμενο, δεξιά = προηγούμενο. */
 {
   let x0=0,y0=0,dx=0,lock=null,edge=false;
