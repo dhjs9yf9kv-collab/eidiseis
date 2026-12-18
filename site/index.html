@@ -37,8 +37,10 @@ a{color:inherit}
 .src .dot{width:7px;height:7px;border-radius:50%;flex:none;background:light-dark(#0000002a,#ffffff30)}
 .src.ok .dot{background:#5fd38a}.src.bad .dot{background:var(--err)}.src.on .dot{background:#fff}
 .grp.closed .src{display:none}
-#list{border-inline-end:1px solid var(--line);display:flex;flex-direction:column;height:100dvh}
-#bar{padding:calc(12px + var(--st)) 16px 12px;border-bottom:1px solid var(--line);display:grid;gap:10px;background:var(--bg)}
+#list{border-inline-end:1px solid var(--line);height:100dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* Η πάνω μπάρα κυλά μαζί με τη λίστα· μένει μόνο μια λωρίδα για τη γραμμή κατάστασης του iPhone. */
+#list::before{content:'';display:block;position:sticky;top:0;height:var(--st);background:var(--bg);z-index:3}
+#bar{padding:12px 16px 12px;border-bottom:1px solid var(--line);display:grid;gap:10px;background:var(--bg)}
 #bar .row{display:flex;gap:8px;align-items:center}
 #q{flex:1;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
 .btn{height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap;display:inline-flex;align-items:center;text-decoration:none}
@@ -48,7 +50,7 @@ a{color:inherit}
 .chk{white-space:nowrap}
 .chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);cursor:pointer;min-height:32px}
 .chk input{width:18px;height:18px;accent-color:var(--acc)}
-#items{overflow-y:auto;flex:1;padding-bottom:var(--sb);-webkit-overflow-scrolling:touch}
+#items{padding-bottom:var(--sb)}
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 16px;cursor:pointer;padding-inline-start:calc(16px + var(--sl))}
 .it:hover{background:var(--hov)}
 .it.sel{background:var(--hov);box-shadow:inset 4px 0 var(--acc)}
@@ -365,7 +367,7 @@ function renderList(){
     :`<div class="empty">${cur==='favs'&&!Object.values(favs).some(f=>f.on)?'Δεν έχεις αγαπημένα sites ακόμα. Άνοιξε ένα site από το μενού και πάτα την καρδιά ♡ πάνω δεξιά.':cur==='saved'?'Η λίστα Read Later είναι άδεια. Μέσα σε ένα άρθρο πάτα το ☆.':s&&s.ok===false?`Δεν βρέθηκε ροή RSS για αυτό το site. <a href="${esc(s.url)}" target="_blank" rel="noopener">Άνοιγμα στο site ↗</a>`:'Κανένα άρθρο.'}</div>`;
   observeList();
 }
-const listObs=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting&&e.rootBounds&&e.boundingClientRect.bottom<=e.rootBounds.top+1)markRead(e.target.dataset.i)}},{root:$('#items')});
+const listObs=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting&&e.rootBounds&&e.boundingClientRect.bottom<=e.rootBounds.top+1)markRead(e.target.dataset.i)}},{root:$('#list')});
 function observeList(){listObs.disconnect();for(const el of document.querySelectorAll('#items .it'))listObs.observe(el)}
 /* Πρωτοσέλιδο: η ίδια λίστα άρθρων στημένη σαν πρώτη σελίδα εφημερίδας. */
 const DAYS=new Intl.DateTimeFormat('el-GR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -389,7 +391,7 @@ function renderPaper(it){
   $('#items').innerHTML=`<div class="np"><header class="np-mast"><div class="np-date">${esc(DAYS.format(new Date()))}</div><h1>${esc(title)}</h1><div class="np-date">${it.length} άρθρα${updated?' · ενημέρωση '+esc(when(updated)):''}</div></header>
     <section class="np-top">${lead?pcard(lead,'lead',true):''}<div class="np-side">${side.map(i=>pcard(i,'noimg',true)).join('')}</div></section>${body}</div>`;
 }
-$('#paperbtn').addEventListener('click',()=>{paper=!paper;ls.set('paper',paper);prefChanged();document.body.classList.toggle('paper',paper);$('#paperbtn').classList.toggle('on',paper);if(!paper&&!sel)welcome();closeReader();renderList();$('#items').scrollTop=0});
+$('#paperbtn').addEventListener('click',()=>{paper=!paper;ls.set('paper',paper);prefChanged();document.body.classList.toggle('paper',paper);$('#paperbtn').classList.toggle('on',paper);if(!paper&&!sel)welcome();closeReader();renderList();$('#list').scrollTop=0});
 $('#paperbtn').classList.toggle('on',paper);
 function renderAll(){renderSide();renderList();if(!sel)welcome()}
 function welcome(){if(narrow())return;$('#art').innerHTML=`<div class="empty"><div class="big">${S.filter(s=>s.ok).length}</div><h2>πηγές από τους σελιδοδείκτες σου, σε μία ροή</h2><p>Τα άρθρα ανανεώνονται αυτόματα κάθε 30 λεπτά. Διάλεξε ένα από τη λίστα.</p><p style="font-size:14px">Στο πληκτρολόγιο: <b>j</b>/<b>k</b> επόμενο/προηγούμενο άρθρο.</p></div>`}
@@ -600,7 +602,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.next){const n=IM.get(t.dataset.next);if(n)goTo(n,1)}
   else if(t.dataset.prev){const n=IM.get(t.dataset.prev);if(n)goTo(n,-1)}
   else if(t.dataset.tog){const g=t.dataset.tog;closed.has(g)?closed.delete(g):closed.add(g);ls.set('closed',[...closed]);prefChanged();renderSide()}
-  else if(t.dataset.s){cur=t.dataset.s;history.replaceState(history.state,'','#'+cur);document.body.classList.remove('menu');renderSide();renderList();$('#items').scrollTop=0}
+  else if(t.dataset.s){cur=t.dataset.s;history.replaceState(history.state,'','#'+cur);document.body.classList.remove('menu');renderSide();renderList();$('#list').scrollTop=0}
   else if(t.dataset.i)openItem(t.dataset.i);
   else if(t.id==='back'){history.state?.r===1?history.back():closeReader()}
   else if(t.id==='menu'){if(matchMedia('(max-width:700px)').matches)document.body.classList.add('menu');else{const n=document.body.classList.toggle('noside');ls.set('noside',n);prefChanged()}}
