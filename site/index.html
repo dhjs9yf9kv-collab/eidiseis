@@ -114,7 +114,18 @@ dialog::backdrop{background:#0009}
 #syncform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}#syncform p,#syncform ol{margin:0}#syncform .note{font-size:14px;color:var(--mute)}#syncform ol{padding-inline-start:20px}#syncform a{color:var(--acc)}#syncform label{display:grid;gap:6px;font-weight:600;font-size:15px}#tokin{height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg)}#syncform .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #syncdot.on{background:#5fd38a}#syncdot.err{background:var(--err)}
 #rmform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}#rmform p{margin:0}#rmform .note{font-size:14px;color:var(--mute)}#rmform .row{display:flex;gap:8px;justify-content:flex-end}
-#rmsrc[hidden],#favsrc[hidden]{display:none}
+#rmsrc[hidden],#favsrc[hidden],#markall[hidden]{display:none}
+.btn.sm{height:34px;font-size:14px;padding:0 12px}
+.btn.danger{color:var(--err)}
+#catform,#siteform{padding:22px;display:grid;gap:14px}
+#catform h2,#siteform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}#catform .note{font-size:14px;color:var(--mute);margin:0}
+#catform .row,#siteform .row{display:flex;gap:8px;justify-content:flex-end}
+#catlist{display:grid;gap:6px}.catrow,.catnew{display:flex;gap:8px}
+.catrow input,.catnew input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink)}
+.catrow .btn{width:auto;min-width:44px;justify-content:center}.catrow .btn.sure{background:var(--err);border-color:var(--err);color:#fff}
+#sitegrps,#addgrps{border:0;padding:0;margin:0;display:grid;gap:4px}#sitegrps legend,#addgrps legend{font-weight:600;font-size:15px;margin-bottom:4px}
+#sitegrps label,#addform #addgrps label{display:flex;align-items:center;gap:10px;font-weight:400;min-height:40px}
+#sitegrps input,#addgrps input{accent-color:var(--acc);width:18px;height:18px}
 #favsrc{font-size:22px;padding:0 12px;color:var(--acc)}
 .btn.ico{width:44px;padding:0;justify-content:center;font-size:20px}#menu{width:44px;justify-content:center;padding:0}
 #addform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}
@@ -151,14 +162,16 @@ dialog::backdrop{background:#0009}
     <div id="brand"><h1>Ειδή<span>σεις</span></h1><p>Τα sites από τους σελιδοδείκτες σου</p></div>
     <button class="src" id="syncbtn"><span class="dot" id="syncdot"></span><span class="n">⇅ Συγχρονισμός Read Later</span></button>
     <button class="src" id="addsrc"><span class="dot" style="background:var(--acc)"></span><span class="n">+ Προσθήκη site</span></button>
+    <button class="src" id="catsbtn"><span class="dot" style="background:var(--acc)"></span><span class="n">✎ Κατηγορίες</span></button>
     <div id="srcs"></div>
   </nav>
   <div id="scrim"></div>
   <section id="list">
     <div id="bar">
-      <div class="row"><button class="btn" id="menu" aria-label="Πηγές">☰</button><h2 id="title">Όλα τα άρθρα</h2><button class="btn" id="favsrc" hidden aria-label="Αγαπημένο">♡</button><button class="btn ico" id="rmsrc" hidden aria-label="Αφαίρεση site" title="Αφαίρεση site">✕</button><button class="btn pri ico" id="refresh" aria-label="Ανανέωση" title="Ανανέωση">↻</button></div>
+      <div class="row"><button class="btn" id="menu" aria-label="Πηγές">☰</button><h2 id="title">Όλα τα άρθρα</h2><button class="btn" id="favsrc" hidden aria-label="Αγαπημένο">♡</button><button class="btn ico" id="rmsrc" hidden aria-label="Ρυθμίσεις site" title="Κατηγορία ή αφαίρεση site">⋯</button><button class="btn pri ico" id="refresh" aria-label="Ανανέωση" title="Ανανέωση">↻</button></div>
       <div class="row"><input id="q" type="search" placeholder="Αναζήτηση" enterkeyhint="search"><button class="btn ico aa" data-aa="list" aria-label="Γραμματοσειρά λίστας" title="Γραμματοσειρά λίστας">Aa</button></div>
-      <div class="row" style="justify-content:space-between"><label class="chk"><input type="checkbox" id="unread"> Μόνο αδιάβαστα</label><span id="status">Φόρτωση…</span></div>
+      <div class="row" style="justify-content:space-between"><label class="chk"><input type="checkbox" id="unread"> Μόνο αδιάβαστα</label><button class="btn sm" id="markall">✓ Mark all as read</button></div>
+      <div class="row"><span id="status">Φόρτωση…</span></div>
     </div>
     <div id="items"></div>
   </section>
@@ -168,11 +181,7 @@ dialog::backdrop{background:#0009}
   <form id="addform">
     <h2>Προσθήκη site</h2>
     <label>Διεύθυνση του site<input id="addurl" type="text" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="π.χ. www.kathimerini.gr" required></label>
-    <fieldset><legend>Ομάδα</legend>
-      <label><input type="radio" name="grp" value="news" checked> Ειδήσεις</label>
-      <label><input type="radio" name="grp" value="mag"> Περιοδικά & πολιτισμός</label>
-      <label><input type="radio" name="grp" value="blog"> Blogs</label>
-      <label><input type="radio" name="grp" value="fincrime"> Financial Crime</label>
+    <fieldset id="addgrps"><legend>Κατηγορία</legend>
     </fieldset>
     <p class="note">Θα ανοίξει το GitHub με το αίτημα έτοιμο. Πάτα <b>Create</b> και σε 3–5 λεπτά το site θα εμφανιστεί εδώ. Αν δεν έχει άρθρα, θα σου το γράψει εκεί.</p>
     <div class="row"><button type="button" class="btn" id="addcancel">Άκυρο</button><button class="btn pri">Συνέχεια</button></div>
@@ -184,6 +193,22 @@ dialog::backdrop{background:#0009}
     <p>Να αφαιρεθεί το <b id="rmname"></b> από την εφαρμογή;</p>
     <p class="note">Θα κρυφτεί αμέσως σε αυτή τη συσκευή. Μετά θα ανοίξει το GitHub: πάτα <b>Create</b> για να αφαιρεθεί οριστικά και από τις υπόλοιπες συσκευές σου.</p>
     <div class="row"><button type="button" class="btn" id="rmcancel">Άκυρο</button><button class="btn pri">Αφαίρεση</button></div>
+  </form>
+</dialog>
+<dialog id="catdlg">
+  <form id="catform" method="dialog">
+    <h2>Κατηγορίες</h2>
+    <p class="note">Άλλαξε το όνομα πατώντας πάνω του. Με το ✕ σβήνεις μια κατηγορία· τα sites της πάνε στο «Χωρίς κατηγορία». Για να αλλάξεις την κατηγορία ενός site, άνοιξέ το και πάτα το ⋯ πάνω δεξιά.</p>
+    <div id="catlist"></div>
+    <div class="catnew"><input id="catname" type="text" placeholder="Νέα κατηγορία" autocomplete="off"><button type="button" class="btn pri" id="catadd">Προσθήκη</button></div>
+    <div class="row"><button class="btn">Τέλος</button></div>
+  </form>
+</dialog>
+<dialog id="sitedlg">
+  <form id="siteform" method="dialog">
+    <h2 id="sitename"></h2>
+    <fieldset id="sitegrps"><legend>Κατηγορία</legend></fieldset>
+    <div class="row" style="justify-content:space-between"><button type="button" class="btn danger" id="siterm">Αφαίρεση site</button><button class="btn pri">Τέλος</button></div>
   </form>
 </dialog>
 <dialog id="syncdlg">
@@ -214,6 +239,18 @@ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const okUrl=u=>/^https?:\/\//i.test(u||'');
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let favs=ls.get('favs',{}),tomb=ls.get('savedDel',{}),saved=new Map(ls.get('saved',[]).map(o=>[o.id,o])),hidden=new Set(ls.get('hidden',[])),readSet=new Set(ls.get('read',[])),closed=new Set(ls.get('closed',['blog','other']));
+let undoT=0,undoIds=[];
+let cats=Object.assign({g:{},mv:{}},ls.get('cats',{}));
+/* Κατηγορίες: οι βασικές (G) + όσες φτιάχνει ο χρήστης. Αλλαγές ονομάτων, διαγραφές και μετακινήσεις sites
+   κρατιούνται εδώ και συγχρονίζονται μαζί με τη λίστα Read Later. */
+function groups(){const out=[];
+  for(const[k,n]of Object.entries(G)){const c=cats.g[k];if(!c?.del)out.push([k,c?.n||n])}
+  for(const[k,c]of Object.entries(cats.g).sort((a,b)=>a[1].c-b[1].c))if(!(k in G)&&!c.del)out.push([k,c.n]);
+  return out}
+let GL=new Map(groups());
+const gName=k=>k==='_none'?'Χωρίς κατηγορία':GL.get(k)||k;
+const gOf=s=>{if(!s)return'';const m=cats.mv[s.id];if(m&&GL.has(m.g))return m.g;return GL.has(s.group)?s.group:'_none'};
+function saveCats(){ls.set('cats',cats);GL=new Map(groups());syncSoon()}
 let S=[],SM={},items=[],IM=new Map(),cur=location.hash.slice(1)||'all',sel=null,updated=0;
 const content={};
 const sname=i=>SM[i.s]?.name||i.sn||'';
@@ -248,27 +285,30 @@ const fmt=d=>{if(!d)return'';const m=(Date.now()-d)/6e4;if(m<60)return Math.max(
 const unreadOf=f=>items.filter(i=>f(i)&&!readSet.has(i.id)).length;
 
 function renderSide(){
-  $('#srcs').innerHTML=`<button class="src${cur==='saved'?' on':''}" data-s="saved"><span class="dot" style="background:#f5c04a"></span><span class="n">★ Read Later</span><span class="c">${saved.size||''}</span></button><button class="src${cur==='favs'?' on':''}" data-s="favs"><span class="dot" style="background:var(--acc)"></span><span class="n">♥ Αγαπημένα</span><span class="c">${unreadOf(i=>isFav(i.s))||''}</span></button>`+Object.entries(G).map(([g,t])=>{
-    const ss=S.filter(s=>s.group===g);if(!ss.length)return'';
-    const all=g==='news'?`<button class="src${cur==='all'?' on':''}" data-s="all"><span class="dot"></span><span class="n">Όλα τα άρθρα</span><span class="c">${unreadOf(i=>SM[i.s]?.group!=='blog')||''}</span></button>`
-      :g!=='other'?`<button class="src${cur==='g-'+g?' on':''}" data-s="g-${g}"><span class="dot"></span><span class="n">Όλα: ${esc(t)}</span><span class="c">${unreadOf(i=>SM[i.s]?.group===g)||''}</span></button>`:'';
-    return `<div class="grp${closed.has(g)?' closed':''}"><h2 data-tog="${g}"><span>${esc(t)}</span><span>${closed.has(g)?'+':'−'}</span></h2>${all}`+
+  GL=new Map(groups());
+  const top=`<button class="src${cur==='saved'?' on':''}" data-s="saved"><span class="dot" style="background:#f5c04a"></span><span class="n">★ Read Later</span><span class="c">${saved.size||''}</span></button><button class="src${cur==='favs'?' on':''}" data-s="favs"><span class="dot" style="background:var(--acc)"></span><span class="n">♥ Αγαπημένα</span><span class="c">${unreadOf(i=>isFav(i.s))||''}</span></button><button class="src${cur==='all'?' on':''}" data-s="all"><span class="dot"></span><span class="n">Όλα τα άρθρα</span><span class="c">${unreadOf(i=>gOf(SM[i.s])!=='blog')||''}</span></button>`;
+  $('#srcs').innerHTML=top+[...GL.keys(),'_none'].map(g=>{
+    const ss=S.filter(s=>gOf(s)===g);if(!ss.length)return'';const t=gName(g);
+    const all=ss.some(s=>s.ok!==null)?`<button class="src${cur==='g-'+g?' on':''}" data-s="g-${esc(g)}"><span class="dot"></span><span class="n">Όλα: ${esc(t)}</span><span class="c">${unreadOf(i=>gOf(SM[i.s])===g)||''}</span></button>`:'';
+    return `<div class="grp${closed.has(g)?' closed':''}"><h2 data-tog="${esc(g)}"><span>${esc(t)}</span><span>${closed.has(g)?'+':'−'}</span></h2>${all}`+
       ss.map(s=>s.ok===null?`<a class="src" href="${esc(s.url)}" target="_blank" rel="noopener"><span class="dot"></span><span class="n">${esc(s.name)} ↗</span></a>`
       :`<button class="src ${s.ok?'ok':'bad'}${cur===s.id?' on':''}" data-s="${s.id}"><span class="dot"></span><span class="n">${esc(s.name)}</span><span class="c">${unreadOf(i=>i.s===s.id)||''}</span></button>`).join('')+'</div>'}).join('');
 }
-function visible(){
+function visible(every){
   if(cur==='saved'){let it=[...saved.values()].sort((a,b)=>b.at-a.at).map(o=>IM.get(o.id)||o);const q=$('#q').value.trim().toLowerCase();if(q)it=it.filter(i=>(i.t+' '+i.x).toLowerCase().includes(q));return it}
-  let it=cur==='favs'?items.filter(i=>isFav(i.s)):cur==='all'?items.filter(i=>SM[i.s]?.group!=='blog'):cur.startsWith('g-')?items.filter(i=>SM[i.s]?.group===cur.slice(2)):items.filter(i=>i.s===cur);
+  let it=cur==='favs'?items.filter(i=>isFav(i.s)):cur==='all'?items.filter(i=>gOf(SM[i.s])!=='blog'):cur.startsWith('g-')?items.filter(i=>gOf(SM[i.s])===cur.slice(2)):items.filter(i=>i.s===cur);
   const q=$('#q').value.trim().toLowerCase();
   if(q)it=it.filter(i=>(i.t+' '+i.x).toLowerCase().includes(q));
+  if(every)return it;
   if($('#unread').checked)it=it.filter(i=>!readSet.has(i.id)||i===sel);
   return it.slice(0,500);
 }
 function renderList(){
   const s=SM[cur];
   $('#rmsrc').hidden=!(SM[cur]&&SM[cur].ok!==null);$('#favsrc').hidden=$('#rmsrc').hidden;if(SM[cur])$('#favsrc').textContent=isFav(cur)?'♥':'♡';
-  $('#title').textContent=cur==='saved'?'Read Later':cur==='favs'?'Αγαπημένα':cur==='all'?'Όλα τα άρθρα':cur.startsWith('g-')?G[cur.slice(2)]:s?.name||'Όλα τα άρθρα';
+  $('#title').textContent=cur==='saved'?'Read Later':cur==='favs'?'Αγαπημένα':cur==='all'?'Όλα τα άρθρα':cur.startsWith('g-')?gName(cur.slice(2)):s?.name||'Όλα τα άρθρα';
   const it=visible();
+  if(!undoT){$('#markall').textContent='✓ Mark all as read';$('#markall').hidden=!visible(true).some(i=>!readSet.has(i.id))}
   $('#items').innerHTML=it.length?it.map(i=>`<button class="it${readSet.has(i.id)?' read':''}${sel===i?' sel':''}" data-i="${esc(i.id)}"><span><div class="m"><b>${esc(sname(i))}</b><span>${fmt(i.d)}</span>${saved.has(i.id)?'<span class="star">★</span>':''}</div><h3>${esc(i.t)}</h3>${i.x?`<p>${esc(i.x)}</p>`:''}</span>${okUrl(i.img)?`<img src="${esc(i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</button>`).join('')
     :`<div class="empty">${cur==='favs'&&!Object.values(favs).some(f=>f.on)?'Δεν έχεις αγαπημένα sites ακόμα. Άνοιξε ένα site από το μενού και πάτα την καρδιά ♡ πάνω δεξιά.':cur==='saved'?'Η λίστα Read Later είναι άδεια. Μέσα σε ένα άρθρο πάτα το ☆.':s&&s.ok===false?`Δεν βρέθηκε ροή RSS για αυτό το site. <a href="${esc(s.url)}" target="_blank" rel="noopener">Άνοιγμα στο site ↗</a>`:'Κανένα άρθρο.'}</div>`;
   observeList();
@@ -401,9 +441,12 @@ async function sync(){
     for(const o of saved.values())if(!IM.has(o.id))IM.set(o.id,o);
     const rf=remote.favs||{};const mf={...rf};for(const[k,v]of Object.entries(favs))if(!mf[k]||v.at>mf[k].at)mf[k]=v;
     favs=mf;ls.set('favs',favs);
-    const out={items:[...saved.values()].sort((a,b)=>b.at-a.at),del,favs};
+    const rc=remote.cats||{},mc={g:{...(rc.g||{})},mv:{...(rc.mv||{})}};
+    for(const k of['g','mv'])for(const[id,v]of Object.entries(cats[k]))if(!mc[k][id]||v.at>mc[k][id].at)mc[k][id]=v;
+    cats=mc;ls.set('cats',cats);GL=new Map(groups());
+    const out={items:[...saved.values()].sort((a,b)=>b.at-a.at),del,favs,cats};
     if(JSON.stringify(out)!==before){const w=await ghApi('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{[GIST_FILE]:{content:JSON.stringify(out)}}})});if(!w.ok)throw new Error('HTTP '+w.status)}
-    syncDot('on');renderSide();if(cur==='saved'||cur==='favs')renderList();if(SM[cur])$('#favsrc').textContent=isFav(cur)?'♥':'♡';
+    syncDot('on');renderSide();renderList();if(SM[cur])$('#favsrc').textContent=isFav(cur)?'♥':'♡';
     for(const b of document.querySelectorAll('[data-save]')){const on=saved.has(b.dataset.save);b.classList.toggle('on',on);b.textContent=on?'★':'☆'}
     return true;
   }catch(e){syncDot('err');throw e}finally{syncing=false}
@@ -469,7 +512,34 @@ document.addEventListener('click',e=>{
 addEventListener('popstate',()=>closeReader());
 /* Αφαίρεση site: κρύβεται αμέσως εδώ και ανοίγει αίτημα στο GitHub για οριστική αφαίρεση. */
 $('#favsrc').addEventListener('click',()=>{const s=SM[cur];if(!s)return;favs[s.id]={on:!isFav(s.id),at:Date.now()};ls.set('favs',favs);$('#favsrc').textContent=isFav(s.id)?'♥':'♡';renderSide();syncSoon()});
-$('#rmsrc').addEventListener('click',()=>{const s=SM[cur];if(!s)return;$('#rmname').textContent='«'+s.name+'»';$('#rmdlg').showModal()});
+/* Mark all as read: σημειώνει όλα τα άρθρα της τρέχουσας λίστας· για λίγα δευτερόλεπτα μπορείς να το αναιρέσεις. */
+$('#markall').addEventListener('click',()=>{
+  const b=$('#markall');
+  if(undoT){clearTimeout(undoT);undoT=0;for(const id of undoIds)readSet.delete(id);undoIds=[];saveRead();renderList();return}
+  undoIds=visible(true).filter(i=>!readSet.has(i.id)).map(i=>i.id);if(!undoIds.length)return;
+  for(const id of undoIds)readSet.add(id);saveRead();
+  undoT=setTimeout(()=>{undoT=0;undoIds=[];renderList()},6000);
+  renderList();b.textContent='↶ Αναίρεση';b.hidden=false;
+});
+/* Ρυθμίσεις site: κατηγορία και αφαίρεση. */
+$('#rmsrc').addEventListener('click',()=>{const s=SM[cur];if(!s)return;$('#sitename').textContent=s.name;
+  const g=gOf(s);$('#sitegrps').innerHTML='<legend>Κατηγορία</legend>'+[...GL].map(([k,n])=>`<label><input type="radio" name="sg" value="${esc(k)}"${k===g?' checked':''}> ${esc(n)}</label>`).join('');
+  $('#sitedlg').showModal()});
+$('#sitegrps').addEventListener('change',e=>{const s=SM[cur];if(!s)return;cats.mv[s.id]={g:e.target.value,at:Date.now()};saveCats();closed.delete(e.target.value);ls.set('closed',[...closed]);renderSide();renderList()});
+$('#siterm').addEventListener('click',()=>{const s=SM[cur];$('#sitedlg').close();if(!s)return;$('#rmname').textContent='«'+s.name+'»';$('#rmdlg').showModal()});
+/* Διαχείριση κατηγοριών. */
+function renderCats(){$('#catlist').innerHTML=[...GL].map(([k,n])=>`<div class="catrow"><input value="${esc(n)}" data-ck="${esc(k)}" aria-label="Όνομα κατηγορίας"><button type="button" class="btn" data-cdel="${esc(k)}" aria-label="Διαγραφή">✕</button></div>`).join('')}
+$('#catsbtn').addEventListener('click',()=>{document.body.classList.remove('menu');GL=new Map(groups());renderCats();$('#catname').value='';$('#catdlg').showModal()});
+$('#catlist').addEventListener('change',e=>{const k=e.target.dataset.ck;if(!k)return;const n=e.target.value.trim();if(!n){e.target.value=gName(k);return}
+  cats.g[k]={...(cats.g[k]||{}),n,at:Date.now(),c:cats.g[k]?.c||0,del:false};saveCats();renderSide();renderList()});
+$('#catlist').addEventListener('click',e=>{const b=e.target.closest('[data-cdel]');if(!b)return;const k=b.dataset.cdel;
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Διαγραφή;';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='✕'}},4000);return}
+  cats.g[k]={...(cats.g[k]||{}),n:gName(k),at:Date.now(),del:true};if(cur==='g-'+k){cur='all';history.replaceState(history.state,'','#all')}
+  saveCats();renderCats();renderSide();renderList()});
+function addCat(){const n=$('#catname').value.trim();if(!n)return;const k='c'+Date.now().toString(36);
+  cats.g[k]={n,at:Date.now(),c:Date.now()};saveCats();$('#catname').value='';renderCats();renderSide()}
+$('#catadd').addEventListener('click',addCat);
+$('#catname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addCat()}});
 $('#rmcancel').addEventListener('click',()=>$('#rmdlg').close());
 $('#rmform').addEventListener('submit',e=>{e.preventDefault();const s=SM[cur];$('#rmdlg').close();if(!s)return;
   hidden.add(s.id);ls.set('hidden',[...hidden]);
@@ -480,13 +550,15 @@ $('#rmform').addEventListener('submit',e=>{e.preventDefault();const s=SM[cur];$(
 });
 /* Προσθήκη site: ανοίγει έτοιμο αίτημα στο GitHub, που το προσθέτει αυτόματα. */
 const REPO=(()=>{const o=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'dhjs9yf9kv-collab';const r=location.pathname.split('/').filter(Boolean)[0]||'eidiseis';return o+'/'+r})();
-$('#addsrc').addEventListener('click',()=>{document.body.classList.remove('menu');$('#addform').reset();$('#adddlg').showModal()});
+$('#addsrc').addEventListener('click',()=>{document.body.classList.remove('menu');$('#addform').reset();
+  $('#addgrps').innerHTML='<legend>Κατηγορία</legend>'+[...GL].map(([k,n],j)=>`<label><input type="radio" name="grp" value="${esc(k)}"${(cur.startsWith('g-')?cur.slice(2)===k:j===0)?' checked':''}> ${esc(n)}</label>`).join('');
+  $('#adddlg').showModal()});
 $('#addcancel').addEventListener('click',()=>$('#adddlg').close());
 $('#addurl').addEventListener('blur',e=>{const v=e.target.value.trim();if(v&&!/^https?:\/\//i.test(v))e.target.value='https://'+v});
 $('#addform').addEventListener('submit',e=>{e.preventDefault();
   let u=$('#addurl').value.trim();if(!/^https?:\/\//i.test(u))u='https://'+u;
   const g=new FormData(e.target).get('grp');
-  const url=`https://github.com/${REPO}/issues/new?title=${encodeURIComponent('Προσθήκη: '+u)}&body=${encodeURIComponent('url: '+u+'\ngroup: '+g+'\n\n(Αίτημα από την εφαρμογή Ειδήσεις)')}`;
+  const url=`https://github.com/${REPO}/issues/new?title=${encodeURIComponent('Προσθήκη: '+u)}&body=${encodeURIComponent('url: '+u+'\ngroup: '+g+'\ngroupname: '+gName(g)+'\n\n(Αίτημα από την εφαρμογή Ειδήσεις)')}`;
   $('#adddlg').close();
   const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove();
 });

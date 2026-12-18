@@ -18,7 +18,8 @@ if (!raw) { await out('Δεν βρήκα διεύθυνση (url) στο αίτ�
 if (!/^https?:\/\//i.test(raw)) raw = 'https://' + raw;
 let url;
 try { url = new URL(raw); } catch { await out(`Η διεύθυνση «${raw}» δεν είναι σωστή.`); process.exit(0); }
-const group = text.match(/group:\s*(news|mag|blog|fincrime)/i)?.[1]?.toLowerCase() || 'news';
+const group = text.match(/^group:\s*([a-z0-9_-]+)\s*$/im)?.[1]?.toLowerCase() || 'news';
+const groupName = text.match(/^groupname:\s*(.+)$/im)?.[1]?.trim();
 
 const file = path.join(ROOT, 'sources.json');
 const sources = JSON.parse(await fs.readFile(file, 'utf8'));
@@ -62,4 +63,4 @@ const entry = { name, url: site, group, feeds: feedUrl ? [feedUrl] : [], id };
 const at = sources.findLastIndex((s) => s.group === group);
 sources.splice(at < 0 ? sources.findIndex((s) => s.group === 'other') : at + 1, 0, entry);
 await fs.writeFile(file, JSON.stringify(sources, null, 1) + '\n');
-await out(`Πρόσθεσα το **${name}** στην ομάδα «${GROUPS[group]}»${feed ? ` (ροή RSS: ${feedUrl}, ${feed.items.length} άρθρα)` : ' (χωρίς RSS: θα παίρνω τους τίτλους από την αρχική σελίδα)'}. Θα εμφανιστεί στην εφαρμογή σε λίγα λεπτά.`, true);
+await out(`Πρόσθεσα το **${name}** στην ομάδα «${GROUPS[group] || groupName || group}»${feed ? ` (ροή RSS: ${feedUrl}, ${feed.items.length} άρθρα)` : ' (χωρίς RSS: θα παίρνω τους τίτλους από την αρχική σελίδα)'}. Θα εμφανιστεί στην εφαρμογή σε λίγα λεπτά.`, true);
