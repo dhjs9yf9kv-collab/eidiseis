@@ -14,7 +14,7 @@
 <link rel="icon" href="icon-192-3.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Literata:opsz,wght@7..72,400;7..72,600&family=Noto+Serif:wght@400;600&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Literata:opsz,wght@7..72,400;7..72,600&family=Noto+Serif:wght@400;600&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0f1115);--ink:light-dark(#111,#eef0f4);--mute:light-dark(#5f6672,#9aa3b0);--line:light-dark(#e3e6eb,#262a33);--side:light-dark(#f1f2f4,#1a1d23);--sink:light-dark(#1c1f24,#e6e8ec);--smute:light-dark(#6b7280,#9aa3b0);--shov:light-dark(#0000000d,#ffffff12);--acc:#1f6feb;--err:#d93025;--hov:light-dark(#eef4ff,#141c2b);--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -156,6 +156,39 @@ dialog::backdrop{background:#0009}
 /* Σε μεγάλες οθόνες το ☰ κρύβει/εμφανίζει την πλαϊνή στήλη. */
 @media(min-width:701px){#menu{display:inline-flex}body.noside #side{display:none}body.noside #app{grid-template-columns:minmax(0,440px) minmax(0,1fr)}}
 @media(min-width:701px) and (max-width:1000px){body.noside #app{grid-template-columns:minmax(0,1fr)}}
+/* Πρωτοσέλιδο */
+#paperbtn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+@media(min-width:701px){body.paper #app{grid-template-columns:260px minmax(0,1fr)}body.paper.noside #app{grid-template-columns:minmax(0,1fr)}}
+body.paper #list{border:0}
+body.paper #read{position:fixed;inset:0;background:var(--bg);z-index:5;transform:translateX(100%);transition:transform .25s ease;visibility:hidden}
+body.paper.reading #read{transform:none;visibility:visible}
+body.paper #rbar{display:flex;position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:calc(6px + var(--st)) calc(12px + var(--sr)) 6px calc(12px + var(--sl));gap:8px;justify-content:space-between}
+body.paper #art{max-width:760px;margin:0 auto}
+.np{max-width:1200px;margin:0 auto;padding:6px calc(20px + var(--sr)) 48px calc(20px + var(--sl))}
+.np-mast{text-align:center;border-bottom:4px double var(--ink);padding:6px 0 10px;margin-bottom:20px}
+.np-mast h1{font:700 clamp(34px,6vw,64px)/1.05 "Source Serif 4",Georgia,serif;margin:6px 0;letter-spacing:-.01em}
+.np-date{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.np-top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;border-bottom:1px solid var(--line);padding-bottom:22px}
+.np-side{border-inline-start:1px solid var(--line);padding-inline-start:22px;display:flex;flex-direction:column}
+.np-side .pc{border-bottom:1px solid var(--line);padding:12px 0}.np-side .pc:first-child{padding-top:0}.np-side .pc:last-child{border:0}
+.pc{display:block;width:100%;text-align:start;background:none;border:0;padding:0;margin:0;cursor:pointer;color:inherit;font:inherit}
+.pc img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;margin-bottom:10px;background:var(--line)}
+.pc .m{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--acc);font-weight:600}.pc .m span{color:var(--mute);font-weight:400}
+.pc h3{font:600 20px/1.22 "Source Serif 4",Georgia,serif;margin:5px 0 0}
+.pc.lead h2{font:700 clamp(28px,3.6vw,44px)/1.08 "Source Serif 4",Georgia,serif;margin:8px 0 0;letter-spacing:-.01em}
+.pc p{font:16px/1.5 "Source Serif 4",Georgia,serif;color:var(--mute);margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.pc.lead p{font-size:18px}
+.np-side .pc p{-webkit-line-clamp:2;font-size:15px}
+.pc.read h2,.pc.read h3{color:var(--mute)}
+.pc:hover h2,.pc:hover h3{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.np-sec{font:800 24px/1 "Sofia Sans Condensed",sans-serif;text-transform:uppercase;letter-spacing:.03em;border-top:2px solid var(--ink);padding-top:8px;margin:30px 0 16px}
+.np-grid{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px 22px}
+.pc.feat h3{font-size:28px;line-height:1.12}.np-st{border:0;padding-bottom:0;margin-bottom:24px}
+@media(max-width:700px){
+  .np-top{grid-template-columns:minmax(0,1fr)}.np-side{border:0;padding:0;border-top:1px solid var(--line);padding-top:12px}
+  .np-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
+  .pc h3{font-size:17px}.pc.feat h3{font-size:24px}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -172,7 +205,7 @@ dialog::backdrop{background:#0009}
   <section id="list">
     <div id="bar">
       <div class="row"><button class="btn" id="menu" aria-label="Πηγές">☰</button><h2 id="title">Όλα τα άρθρα</h2><button class="btn" id="favsrc" hidden aria-label="Αγαπημένο">♡</button><button class="btn ico" id="rmsrc" hidden aria-label="Ρυθμίσεις site" title="Κατηγορία ή αφαίρεση site">⋯</button><button class="btn pri ico" id="refresh" aria-label="Ανανέωση" title="Ανανέωση">↻</button></div>
-      <div class="row"><input id="q" type="search" placeholder="Αναζήτηση" enterkeyhint="search"><button class="btn ico aa" data-aa="list" aria-label="Γραμματοσειρά λίστας" title="Γραμματοσειρά λίστας">Aa</button></div>
+      <div class="row"><input id="q" type="search" placeholder="Αναζήτηση" enterkeyhint="search"><button class="btn ico" id="paperbtn" aria-label="Πρωτοσέλιδο" title="Πρωτοσέλιδο / λίστα">▦</button><button class="btn ico aa" data-aa="list" aria-label="Γραμματοσειρά λίστας" title="Γραμματοσειρά λίστας">Aa</button></div>
       <div class="row" style="justify-content:space-between"><label class="chk"><input type="checkbox" id="unread"> Μόνο αδιάβαστα</label><button class="btn sm" id="markall">✓ Mark all as read</button></div>
       <div class="row"><span id="status">Φόρτωση…</span></div>
     </div>
@@ -244,6 +277,8 @@ const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 let favs=ls.get('favs',{}),tomb=ls.get('savedDel',{}),saved=new Map(ls.get('saved',[]).map(o=>[o.id,o])),hidden=new Set(ls.get('hidden',[])),readSet=new Set(ls.get('read',[])),closed=new Set(ls.get('closed',['blog','other']));
 if(ls.get('noside',false))document.body.classList.add('noside');
 let undoT=0,undoIds=[];
+let paper=ls.get('paper',false);if(paper)document.body.classList.add('paper');
+const narrow=()=>matchMedia('(max-width:1000px)').matches||document.body.classList.contains('paper');
 let cats=Object.assign({g:{},mv:{}},ls.get('cats',{}));
 /* Κατηγορίες: οι βασικές (G) + όσες φτιάχνει ο χρήστης. Αλλαγές ονομάτων, διαγραφές και μετακινήσεις sites
    κρατιούνται εδώ και συγχρονίζονται μαζί με τη λίστα Read Later. */
@@ -313,14 +348,37 @@ function renderList(){
   $('#title').textContent=cur==='saved'?'Read Later':cur==='favs'?'Αγαπημένα':cur==='all'?'Όλα τα άρθρα':cur.startsWith('g-')?gName(cur.slice(2)):s?.name||'Όλα τα άρθρα';
   const it=visible();
   if(!undoT){$('#markall').textContent='✓ Mark all as read';$('#markall').hidden=!visible(true).some(i=>!readSet.has(i.id))}
+  $('#items').classList.toggle('np-on',paper&&it.length>0);
+  if(paper&&it.length){listObs.disconnect();renderPaper(it);return}
   $('#items').innerHTML=it.length?it.map(i=>`<button class="it${readSet.has(i.id)?' read':''}${sel===i?' sel':''}" data-i="${esc(i.id)}"><span><div class="m"><b>${esc(sname(i))}</b><span>${fmt(i.d)}</span>${saved.has(i.id)?'<span class="star">★</span>':''}</div><h3>${esc(i.t)}</h3>${i.x?`<p>${esc(i.x)}</p>`:''}</span>${okUrl(i.img)?`<img src="${esc(i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</button>`).join('')
     :`<div class="empty">${cur==='favs'&&!Object.values(favs).some(f=>f.on)?'Δεν έχεις αγαπημένα sites ακόμα. Άνοιξε ένα site από το μενού και πάτα την καρδιά ♡ πάνω δεξιά.':cur==='saved'?'Η λίστα Read Later είναι άδεια. Μέσα σε ένα άρθρο πάτα το ☆.':s&&s.ok===false?`Δεν βρέθηκε ροή RSS για αυτό το site. <a href="${esc(s.url)}" target="_blank" rel="noopener">Άνοιγμα στο site ↗</a>`:'Κανένα άρθρο.'}</div>`;
   observeList();
 }
 const listObs=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting&&e.rootBounds&&e.boundingClientRect.bottom<=e.rootBounds.top+1)markRead(e.target.dataset.i)}},{root:$('#items')});
 function observeList(){listObs.disconnect();for(const el of document.querySelectorAll('#items .it'))listObs.observe(el)}
+/* Πρωτοσέλιδο: η ίδια λίστα άρθρων στημένη σαν πρώτη σελίδα εφημερίδας. */
+const DAYS=new Intl.DateTimeFormat('el-GR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function pcard(i,cls='',ex=false){const h=cls.includes('lead')?'h2':'h3';
+  return `<button class="pc ${cls}${readSet.has(i.id)?' read':''}" data-i="${esc(i.id)}">${cls.includes('noimg')||!okUrl(i.img)?'':`<img src="${esc(i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`}<div class="m">${esc(sname(i))}<span> · ${fmt(i.d)}</span>${saved.has(i.id)?' ★':''}</div><${h}>${esc(i.t)}</${h}>${ex&&i.x?`<p>${esc(i.x)}</p>`:''}</button>`}
+function renderPaper(it){
+  const used=new Set(),take=(arr,n,f=()=>true)=>{const o=[];for(const i of arr){if(o.length>=n)break;if(!used.has(i.id)&&f(i)){o.push(i);used.add(i.id)}}return o};
+  const title=$('#title').textContent;
+  const lead=take(it.slice(0,20),1,i=>okUrl(i.img))[0]||take(it,1)[0];
+  const side=take(it,4);
+  let body='';
+  const sec=(name,arr)=>{if(!arr.length)return'';const f=arr.findIndex(i=>okUrl(i.img));const fi=f<0?null:arr.splice(f,1)[0];
+    const head=fi?`<div class="np-top np-st">${pcard(fi,'feat',true)}<div class="np-side">${arr.splice(0,3).map(i=>pcard(i,'noimg',true)).join('')}</div></div>`:'';
+    return `${name?`<h3 class="np-sec">${esc(name)}</h3>`:''}${head}${arr.length?`<div class="np-grid">${arr.map(i=>pcard(i)).join('')}</div>`:''}`};
+  if(cur==='all'||cur==='favs'){
+    for(const[g]of[...GL,['_none']]){const arr=take(it,8,i=>gOf(SM[i.s])===g);body+=sec(gName(g),arr)}
+  }else body=sec('',take(it,80));
+  $('#items').innerHTML=`<div class="np"><header class="np-mast"><div class="np-date">${esc(DAYS.format(new Date()))}</div><h1>${esc(title)}</h1><div class="np-date">${it.length} άρθρα${updated?' · ενημέρωση '+esc(when(updated)):''}</div></header>
+    <section class="np-top">${lead?pcard(lead,'lead',true):''}<div class="np-side">${side.map(i=>pcard(i,'noimg',true)).join('')}</div></section>${body}</div>`;
+}
+$('#paperbtn').addEventListener('click',()=>{paper=!paper;ls.set('paper',paper);document.body.classList.toggle('paper',paper);$('#paperbtn').classList.toggle('on',paper);if(!paper&&!sel)welcome();closeReader();renderList();$('#items').scrollTop=0});
+$('#paperbtn').classList.toggle('on',paper);
 function renderAll(){renderSide();renderList();if(!sel)welcome()}
-function welcome(){if(matchMedia('(max-width:1000px)').matches)return;$('#art').innerHTML=`<div class="empty"><div class="big">${S.filter(s=>s.ok).length}</div><h2>πηγές από τους σελιδοδείκτες σου, σε μία ροή</h2><p>Τα άρθρα ανανεώνονται αυτόματα κάθε 30 λεπτά. Διάλεξε ένα από τη λίστα.</p><p style="font-size:14px">Στο πληκτρολόγιο: <b>j</b>/<b>k</b> επόμενο/προηγούμενο άρθρο.</p></div>`}
+function welcome(){if(narrow())return;$('#art').innerHTML=`<div class="empty"><div class="big">${S.filter(s=>s.ok).length}</div><h2>πηγές από τους σελιδοδείκτες σου, σε μία ροή</h2><p>Τα άρθρα ανανεώνονται αυτόματα κάθε 30 λεπτά. Διάλεξε ένα από τη λίστα.</p><p style="font-size:14px">Στο πληκτρολόγιο: <b>j</b>/<b>k</b> επόμενο/προηγούμενο άρθρο.</p></div>`}
 
 async function getContent(sid){
   if(!content[sid])content[sid]=fetch('content/'+sid+'.json').then(r=>r.json()).catch(()=>({}));
@@ -332,12 +390,12 @@ function sanitize(html){
   for(const im of frag.querySelectorAll('img')){const u=im.getAttribute('data-src')||im.getAttribute('src');if(!okUrl(u)||/pixel|stats\.wordpress|feedburner/i.test(u)){im.remove();continue}im.src=u;im.loading='lazy';im.referrerPolicy='no-referrer';im.setAttribute('onerror','this.remove()')}
   return frag;
 }
-function markRead(id){if(readSet.has(id))return;readSet.add(id);saveRead();const el=document.querySelector(`.it[data-i="${CSS.escape(id)}"]`);el?.classList.add('read')}
+function markRead(id){if(readSet.has(id))return;readSet.add(id);saveRead();for(const el of document.querySelectorAll(`#items [data-i="${CSS.escape(id)}"]`))el.classList.add('read')}
 let saveT,sideT;function saveRead(){clearTimeout(saveT);saveT=setTimeout(()=>ls.set('read',[...readSet].slice(-6000)),400);clearTimeout(sideT);sideT=setTimeout(renderSide,600)}
 function setCurrent(i){
   if(sel===i)return;sel=i;markRead(i.id);
   for(const el of document.querySelectorAll('.it.sel'))el.classList.remove('sel');
-  const el=document.querySelector(`.it[data-i="${CSS.escape(i.id)}"]`);if(el){el.classList.add('sel');if(!matchMedia('(max-width:1000px)').matches)el.scrollIntoView({block:'nearest'})}
+  const el=document.querySelector(`.it[data-i="${CSS.escape(i.id)}"]`);if(el){el.classList.add('sel');if(!narrow())el.scrollIntoView({block:'nearest'})}
 }
 function articleEl(i){
   const sec=document.createElement('article');sec.className='post';sec.dataset.i=i.id;
@@ -407,7 +465,7 @@ $('#read').addEventListener('scroll',()=>{if(rafR)return;rafR=requestAnimationFr
 function openItem(id,push=true){
   const i=IM.get(id);if(!i)return;
   document.body.classList.add('reading');
-  if(push&&matchMedia('(max-width:1000px)').matches&&history.state?.r!==1)history.pushState({r:1},'');
+  if(push&&narrow()&&history.state?.r!==1)history.pushState({r:1},'');
   chainList=visible();if(!chainList.includes(i))chainList=[i];
   chain=[i];sel=null;setCurrent(i);scrolled=false;
   trigObs.disconnect();render(i);
@@ -498,7 +556,7 @@ function step(d){const L=chain.length?chainList:visible();const k=L.indexOf(sel)
 function closeReader(){document.body.classList.remove('reading')}
 
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-next],[data-prev],[data-s],.it[data-i],[data-tog],#back,#menu,#scrim,#prev,#next,[data-share],[data-save],[data-aa],#refresh');if(!t)return;
+  const t=e.target.closest('[data-next],[data-prev],[data-s],.it[data-i],.pc[data-i],[data-tog],#back,#menu,#scrim,#prev,#next,[data-share],[data-save],[data-aa],#refresh');if(!t)return;
   if(t.dataset.save){toggleSave(t.dataset.save);return}
   if(t.dataset.aa){openTypo(t.dataset.aa);return}
   if(t.dataset.next){const n=IM.get(t.dataset.next);if(n)goTo(n,1)}
