@@ -181,7 +181,7 @@ body.paper #art{max-width:760px;margin:0 auto}
 .np-side .pc p{-webkit-line-clamp:2;font-size:15px}
 .pc.read h2,.pc.read h3{color:var(--mute)}
 .pc:hover h2,.pc:hover h3{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-.np-sec{font:800 24px/1 "Sofia Sans Condensed",sans-serif;text-transform:uppercase;letter-spacing:.03em;border-top:2px solid var(--ink);padding-top:8px;margin:30px 0 16px}
+.np-sec{display:flex;justify-content:space-between;align-items:center;gap:12px;font:800 24px/1 "Sofia Sans Condensed",sans-serif;text-transform:uppercase;letter-spacing:.03em;border-top:2px solid var(--ink);padding-top:8px;margin:30px 0 16px}
 .np-grid{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px 22px}
 .pc.feat h3{font-size:28px;line-height:1.12}.np-st{border:0;padding-bottom:0;margin-bottom:24px}
 @media(max-width:700px){
@@ -189,6 +189,8 @@ body.paper #art{max-width:760px;margin:0 auto}
   .np-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
   .pc h3{font-size:17px}.pc.feat h3{font-size:24px}
 }
+.np-more{flex:none;font:600 14px/1 "Instrument Sans",system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--acc);background:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
+.np-more:hover{border-color:var(--acc)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -366,11 +368,12 @@ function renderPaper(it){
   const lead=take(it.slice(0,20),1,i=>okUrl(i.img))[0]||take(it,1)[0];
   const side=take(it,4);
   let body='';
-  const sec=(name,arr)=>{if(!arr.length)return'';const f=arr.findIndex(i=>okUrl(i.img));const fi=f<0?null:arr.splice(f,1)[0];
+  const sec=(name,arr,g)=>{if(!arr.length)return'';const f=arr.findIndex(i=>okUrl(i.img));const fi=f<0?null:arr.splice(f,1)[0];
     const head=fi?`<div class="np-top np-st">${pcard(fi,'feat',true)}<div class="np-side">${arr.splice(0,3).map(i=>pcard(i,'noimg',true)).join('')}</div></div>`:'';
-    return `${name?`<h3 class="np-sec">${esc(name)}</h3>`:''}${head}${arr.length?`<div class="np-grid">${arr.map(i=>pcard(i)).join('')}</div>`:''}`};
+    const n=g?it.filter(i=>gOf(SM[i.s])===g).length:0;
+    return `${name?`<h3 class="np-sec"><span>${esc(name)}</span>${g?`<button class="np-more" data-s="g-${esc(g)}">Όλα τα άρθρα (${n}) ›</button>`:''}</h3>`:''}${head}${arr.length?`<div class="np-grid">${arr.map(i=>pcard(i)).join('')}</div>`:''}`};
   if(cur==='all'||cur==='favs'){
-    for(const[g]of[...GL,['_none']]){const arr=take(it,8,i=>gOf(SM[i.s])===g);body+=sec(gName(g),arr)}
+    for(const[g]of[...GL,['_none']]){const arr=take(it,8,i=>gOf(SM[i.s])===g);body+=sec(gName(g),arr,g)}
   }else body=sec('',take(it,80));
   $('#items').innerHTML=`<div class="np"><header class="np-mast"><div class="np-date">${esc(DAYS.format(new Date()))}</div><h1>${esc(title)}</h1><div class="np-date">${it.length} άρθρα${updated?' · ενημέρωση '+esc(when(updated)):''}</div></header>
     <section class="np-top">${lead?pcard(lead,'lead',true):''}<div class="np-side">${side.map(i=>pcard(i,'noimg',true)).join('')}</div></section>${body}</div>`;
