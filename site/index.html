@@ -214,6 +214,7 @@ body.paper :is(#art,.flipart){max-width:760px;margin:0 auto}
 #curl{filter:drop-shadow(-3px 2px 10px #00000040)}
 #curl .flap,#curl .cshade{position:absolute;inset:0}
 #read.flipping{background:transparent!important}#read.flipping #art{background:var(--bg)}
+.endacts{display:flex;justify-content:center;margin-top:28px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -486,12 +487,12 @@ function setCurrent(i){
 }
 function articleEl(i){
   const sec=document.createElement('article');sec.className='post';sec.dataset.i=i.id;
-  sec.innerHTML=`<div class="m"><b>${esc(sname(i))}</b> · ${i.d?esc(new Date(i.d).toLocaleString('el-GR',{dateStyle:'long',timeStyle:'short'})):''}</div><h1>${esc(i.t)}</h1>${okUrl(i.img)?`<img class="hero" src="${esc(i.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div class="acts">${okUrl(i.l)?`<a class="btn pri" href="${esc(i.l)}" target="_blank" rel="noopener">Άνοιγμα στο site ↗</a>`:''}<button class="btn save${saved.has(i.id)?' on':''}" data-save="${esc(i.id)}" aria-label="Read Later">${saved.has(i.id)?'★':'☆'}</button><button class="btn share" data-share="${esc(i.id)}">Κοινοποίηση</button><button class="btn ico aa" data-aa="1" aria-label="Γραμματοσειρά" title="Γραμματοσειρά">Aa</button></div><div class="body"><p style="color:var(--mute)">Φόρτωση…</p></div>`;
+  sec.innerHTML=`<div class="m"><b>${esc(sname(i))}</b> · ${i.d?esc(new Date(i.d).toLocaleString('el-GR',{dateStyle:'long',timeStyle:'short'})):''}</div><h1>${esc(i.t)}</h1>${okUrl(i.img)?`<img class="hero" src="${esc(i.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div class="acts"><button class="btn save${saved.has(i.id)?' on':''}" data-save="${esc(i.id)}" aria-label="Read Later">${saved.has(i.id)?'★':'☆'}</button><button class="btn share" data-share="${esc(i.id)}">Κοινοποίηση</button><button class="btn ico aa" data-aa="1" aria-label="Γραμματοσειρά" title="Γραμματοσειρά">Aa</button></div><div class="body"><p style="color:var(--mute)">Φόρτωση…</p></div>${okUrl(i.l)?`<div class="endacts"><a class="btn pri" href="${esc(i.l)}" target="_blank" rel="noopener">Άνοιγμα στο site ↗</a></div>`:''}`;
   (saved.get(i.id)?.html?Promise.resolve({[i.id]:saved.get(i.id)}):getContent(i.s)).then(m=>{
     const c=m[i.id];const b=sec.querySelector('.body');
     b.replaceChildren(c?.html?sanitize(c.html):document.createTextNode(i.x||''));
     const hero=sec.querySelector('.hero');if(hero&&b.querySelector('img'))hero.remove();
-    if(!c?.full&&okUrl(i.l)){const p=document.createElement('p');p.style.color='var(--mute)';p.style.fontSize='15px';p.append('Αυτή είναι η περίληψη. ');const a=document.createElement('a');a.href=i.l;a.target='_blank';a.rel='noopener';a.textContent='Συνέχεια στο site ↗';p.append(a);b.append(p)}
+    if(!c?.full&&okUrl(i.l)){const p=document.createElement('p');p.style.color='var(--mute)';p.style.fontSize='15px';p.append('Αυτή είναι η περίληψη· ολόκληρο το άρθρο είναι στο site.');b.append(p)}
   });
   return sec;
 }
