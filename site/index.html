@@ -521,7 +521,8 @@ async function flipEnd(st,done){
   flipSet(st,done?1:0);await sleep(ms+20);
   if(done){sel=null;setCurrent(st.n);render(st.n)}
   st.f.remove();st.rd.classList.remove('flipping');st.rd.style.position=st.pos;st.rd.style.zIndex=st.z;
-  for(const p of['transform','transformOrigin','transition','filter'])st.art.style[p]='';
+  // χωρίς transition, αλλιώς το νέο άρθρο «γυρίζει» ξανά στη θέση του
+  st.art.style.transition='none';for(const p of['transform','transformOrigin','filter'])st.art.style[p]='';st.art.offsetWidth;st.art.style.transition='';
   busy=false}
 async function flipTo(n,dir){if(busy)return;busy=true;const st=flipStart(dir,n);st.f.offsetWidth;await flipEnd(st,true)}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
