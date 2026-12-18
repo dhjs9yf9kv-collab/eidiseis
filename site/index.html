@@ -185,6 +185,7 @@ body.paper :is(#art,.flipart){max-width:760px;margin:0 auto}
 .np{max-width:1200px;margin:0 auto;padding:6px calc(20px + var(--sr)) 48px calc(20px + var(--sl))}
 .np-mast{text-align:center;border-bottom:4px double var(--ink);padding:6px 0 10px;margin-bottom:20px}
 .np-mast h1{font:700 clamp(34px,6vw,64px)/1.05 "Source Serif 4",Georgia,serif;margin:6px 0;letter-spacing:-.01em}
+.np-date b{color:var(--acc);font-weight:600}
 .np-date{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
 .np-top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;border-bottom:1px solid var(--line);padding-bottom:22px}
 .np-side{border-inline-start:1px solid var(--line);padding-inline-start:22px;display:flex;flex-direction:column}
@@ -462,7 +463,7 @@ function renderPaper(it){
   if(cur==='all'||cur==='favs'){
     for(const[g]of[...GL,['_none']]){const arr=take(it,10,i=>gOf(SM[i.s])===g);body+=sec(gName(g),arr,g)}
   }else body=sec('',take(it,80));
-  $('#items').innerHTML=`<div class="np"><header class="np-mast"><div class="np-date">${esc(DAYS.format(new Date()))}</div><h1>${esc(title)}</h1><div class="np-date">${it.length} άρθρα${updated?' · ενημέρωση '+esc(when(updated)):''}</div></header>
+  $('#items').innerHTML=`<div class="np"><header class="np-mast"><div class="np-date">${esc(DAYS.format(new Date()))}</div><h1>Η σημερινή σύνοψη</h1><div class="np-date"><b>${esc(title)}</b> · ${it.length} άρθρα${updated?' · ενημέρωση '+esc(when(updated)):''}</div></header>
     <section class="np-top">${lead?pcard(lead,'lead',true):''}<div class="np-side">${side.map(i=>pcard(i,'noimg',true)).join('')}</div></section>${body}</div>`;
 }
 $('#paperbtn').addEventListener('click',()=>{paper=!paper;ls.set('paper',paper);prefChanged();document.body.classList.toggle('paper',paper);$('#paperbtn').classList.toggle('on',paper);if(!paper&&!sel)welcome();closeReader();renderList();$('#list').scrollTop=0});
