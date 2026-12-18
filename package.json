@@ -2,7 +2,7 @@
   "name": "eidiseis",
   "private": true,
   "type": "module",
-  "scripts": { "build": "node scripts/build.mjs && node theatroland/build.mjs && cp -r site/. _site/ && cp -r theatroland/site/. _site/theatroland/ && cp node_modules/dompurify/dist/purify.min.js _site/ && cp node_modules/dompurify/dist/purify.min.js _site/theatroland/" },
+  "scripts": { "build": "node theatroland/build.mjs && node scripts/build.mjs && cp -r site/. _site/ && cp -r theatroland/site/. _site/theatroland/ && cp node_modules/dompurify/dist/purify.min.js _site/ && cp node_modules/dompurify/dist/purify.min.js _site/theatroland/" },
   "dependencies": {
     "@mozilla/readability": "0.5.0",
     "dompurify": "3.2.6",

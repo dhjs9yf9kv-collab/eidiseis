@@ -28,17 +28,28 @@ const strip = (h) => (h || '').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?
   .replace(/\s+/g, ' ').trim();
 const okUrl = (u) => typeof u === 'string' && /^https?:\/\//i.test(u);
 
-async function api(p, tries = 3) {
+// Το site απαντά 429 σε πολλά αιτήματα μαζί: ζητάμε ένα-ένα, με μικρή παύση, και περιμένουμε όσο λέει (Retry-After).
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let last = 0;
+async function api(p, tries = 6) {
   for (let k = 1; ; k++) {
+    const wait = last + 1500 - Date.now();
+    if (wait > 0) await sleep(wait);
+    last = Date.now();
+    let r;
     try {
-      const r = await fetch(API + p, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(60000) });
-      if (r.status === 400) return { list: [], pages: 0 }; // σελίδα πέρα από το τέλος
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return { list: await r.json(), pages: +r.headers.get('x-wp-totalpages') || 1 };
+      r = await fetch(API + p, { headers: { 'User-Agent': UA, Accept: 'application/json', 'Accept-Language': 'el,en;q=0.8' }, signal: AbortSignal.timeout(60000) });
     } catch (e) {
       if (k >= tries) throw e;
-      await new Promise((r) => setTimeout(r, 3000 * k));
+      await sleep(5000 * k);
+      continue;
     }
+    if (r.status === 400) return { list: [], pages: 0 }; // σελίδα πέρα από το τέλος
+    if (r.ok) return { list: await r.json(), pages: +r.headers.get('x-wp-totalpages') || 1 };
+    if (k >= tries || (r.status !== 429 && r.status < 500)) throw new Error('HTTP ' + r.status + ' ' + p.split('?')[0]);
+    const ra = +r.headers.get('retry-after');
+    console.log('Theatroland: HTTP', r.status, '· νέα προσπάθεια σε', ra > 0 ? ra : 15 * k, 'δευτ.');
+    await sleep(Math.min(120, ra > 0 ? ra : 15 * k) * 1000);
   }
 }
 async function all(p, maxPages = 50) {
@@ -64,7 +75,7 @@ const ymd = (s) => (/^\d{8}$/.test(s || '') ? `${s.slice(0, 4)}-${s.slice(4, 6)}
 const today = new Date(RUN + 2 * 36e5).toISOString().slice(0, 10); // ώρα Ελλάδας (περίπου)
 
 async function build() {
-  const [cats, eidos, perioxi, theatra] = await Promise.all(['categories', 'eidos', 'perioxi', 'theatro_onoma'].map(termMap));
+  const cats = await termMap('categories'), eidos = await termMap('eidos'), perioxi = await termMap('perioxi'), theatra = await termMap('theatro_onoma');
 
   // ── Άρθρα ──
   const posts = await all('posts?per_page=100&_embed=wp:featuredmedia', POST_PAGES);
