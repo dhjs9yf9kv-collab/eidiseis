@@ -457,12 +457,12 @@ function sanitize(html){
   for(const im of frag.querySelectorAll('img')){const u=im.getAttribute('data-src')||im.getAttribute('src');if(!okUrl(u)||/pixel|stats\.wordpress|feedburner/i.test(u)){im.remove();continue}im.src=u;im.loading='lazy';im.referrerPolicy='no-referrer';im.setAttribute('onerror','this.remove()')}
   return frag;
 }
-function markRead(id){if(readSet.has(id))return;readSet.add(id);rd.set(id,Date.now());saveRead();for(const el of document.querySelectorAll(`#items [data-i="${CSS.escape(id)}"]`))el.classList.add('read')}
+function markRead(id){if(readSet.has(id))return;readSet.add(id);rd.set(id,Date.now());saveRead();
+  // Ίδιο θέμα σε άλλα sites (με το άνοιγμα ή με το scroll): σημειώνονται κι αυτά ως διαβασμένα.
+  const k=IM.get(id)?.k;if(k)for(const o of items)if(o.k===k&&!readSet.has(o.id))markRead(o.id);for(const el of document.querySelectorAll(`#items [data-i="${CSS.escape(id)}"]`))el.classList.add('read')}
 let saveT,sideT;function saveRead(){clearTimeout(saveT);saveT=setTimeout(()=>{if(rd.size>5000)rd=new Map([...rd].sort((a,b)=>Math.abs(a[1])-Math.abs(b[1])).slice(-5000));ls.set('rd',[...rd]);syncSoon(8000)},400);clearTimeout(sideT);sideT=setTimeout(renderSide,600)}
 function setCurrent(i){
   if(sel===i)return;sel=i;markRead(i.id);
-  // Ίδιο θέμα σε άλλα sites: σημειώνονται κι αυτά ως διαβασμένα.
-  if(i.k)for(const o of items)if(o.k===i.k&&o!==i)markRead(o.id);
   for(const el of document.querySelectorAll('.it.sel'))el.classList.remove('sel');
   const el=document.querySelector(`.it[data-i="${CSS.escape(i.id)}"]`);if(el){el.classList.add('sel');if(!narrow())el.scrollIntoView({block:'nearest'})}
 }
