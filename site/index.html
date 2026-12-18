@@ -114,7 +114,18 @@ dialog::backdrop{background:#0009}
 #fontform .row{display:flex;justify-content:flex-end}
 .btn.aa{font-family:"Noto Serif",Georgia,serif;font-size:18px}
 #syncform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}#syncform p,#syncform ol{margin:0}#syncform .note{font-size:14px;color:var(--mute)}#syncform ol{padding-inline-start:20px}#syncform a{color:var(--acc)}#syncform label{display:grid;gap:6px;font-weight:600;font-size:15px}#tokin{height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg)}#syncform .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-#syncdot.on{background:#5fd38a}#syncdot.err{background:var(--err)}
+#syncdot.on,#syncdot2.on{background:#5fd38a}#syncdot.err,#syncdot2.err{background:var(--err)}
+#setform{padding:22px;display:grid;gap:14px}#setform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}#setform .note{font-size:13px;color:var(--mute);margin:0}#setform .row{display:flex;justify-content:flex-end}
+.setgrp{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.setrow{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:0 14px;border:0;border-bottom:1px solid var(--line);background:none;text-align:start;font-size:16px;cursor:pointer;color:var(--ink)}
+.setgrp>.setrow:last-child{border-bottom:0}button.setrow:hover,label.setrow:hover{background:var(--hov)}
+.setrow .ic{width:26px;text-align:center;color:var(--acc);font-size:18px;flex:none}.setrow .ic.aa{font-family:"Noto Serif",Georgia,serif;font-size:15px}
+.setrow .n{flex:1}.setrow .ch{color:var(--mute);font-size:20px}.setrow .dot{width:8px;height:8px;border-radius:50%;background:light-dark(#0000002a,#ffffff30)}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}.seg button{border:0;background:none;padding:7px 10px;font-size:14px;cursor:pointer;color:var(--ink)}.seg button.on{background:var(--acc);color:#fff}
+.sw{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:14px;background:light-dark(#d5d9df,#3a3f49);position:relative;cursor:pointer;flex:none;margin:0;transition:background .2s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+.sw:checked{background:var(--acc)}.sw:checked::after{transform:translateX(18px)}
+@media(max-width:700px){#setsiderow{display:none}}
 #rmform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}#rmform p{margin:0}#rmform .note{font-size:14px;color:var(--mute)}#rmform .row{display:flex;gap:8px;justify-content:flex-end}
 #rmsrc[hidden],#favsrc[hidden],#markall[hidden],#syncout[hidden],#syncnow[hidden]{display:none}
 .btn.sm{height:34px;font-size:14px;padding:0 12px}
@@ -201,9 +212,7 @@ body.paper #art{max-width:760px;margin:0 auto}
 <div id="app">
   <nav id="side">
     <div id="brand"><h1>Ειδή<span>σεις</span></h1><p>Τα sites από τους σελιδοδείκτες σου</p></div>
-    <button class="src" id="syncbtn"><span class="dot" id="syncdot"></span><span class="n">⇅ Συγχρονισμός</span></button>
-    <button class="src" id="addsrc"><span class="dot" style="background:var(--acc)"></span><span class="n">+ Προσθήκη site</span></button>
-    <button class="src" id="catsbtn"><span class="dot" style="background:var(--acc)"></span><span class="n">✎ Κατηγορίες</span></button>
+    <button class="src" id="setbtn"><span class="dot" id="syncdot2"></span><span class="n">⚙ Settings</span></button>
     <div id="srcs"></div>
   </nav>
   <div id="scrim"></div>
@@ -234,6 +243,27 @@ body.paper #art{max-width:760px;margin:0 auto}
     <p>Να αφαιρεθεί το <b id="rmname"></b> από την εφαρμογή;</p>
     <p class="note">Θα κρυφτεί αμέσως σε αυτή τη συσκευή. Μετά θα ανοίξει το GitHub: πάτα <b>Create</b> για να αφαιρεθεί οριστικά και από τις υπόλοιπες συσκευές σου.</p>
     <div class="row"><button type="button" class="btn" id="rmcancel">Άκυρο</button><button class="btn pri">Αφαίρεση</button></div>
+  </form>
+</dialog>
+<dialog id="setdlg">
+  <form id="setform" method="dialog">
+    <h2>Settings</h2>
+    <div class="setgrp">
+      <button type="button" class="setrow" id="syncbtn"><span class="ic">⇅</span><span class="n">Συγχρονισμός</span><span class="dot" id="syncdot"></span><span class="ch">›</span></button>
+      <button type="button" class="setrow" id="addsrc"><span class="ic">+</span><span class="n">Προσθήκη site</span><span class="ch">›</span></button>
+      <button type="button" class="setrow" id="catsbtn"><span class="ic">✎</span><span class="n">Κατηγορίες</span><span class="ch">›</span></button>
+    </div>
+    <div class="setgrp">
+      <button type="button" class="setrow" data-aa="art"><span class="ic aa">Aa</span><span class="n">Γραμματοσειρά άρθρων</span><span class="ch">›</span></button>
+      <button type="button" class="setrow" data-aa="list"><span class="ic aa">Aa</span><span class="n">Γραμματοσειρά λίστας</span><span class="ch">›</span></button>
+    </div>
+    <div class="setgrp">
+      <div class="setrow"><span class="ic">▦</span><span class="n">Προβολή</span><span class="seg"><button type="button" data-view="list">Λίστα</button><button type="button" data-view="paper">Πρωτοσέλιδο</button></span></div>
+      <label class="setrow"><span class="ic">◐</span><span class="n">Μόνο αδιάβαστα</span><input type="checkbox" id="setunread" class="sw"></label>
+      <label class="setrow" id="setsiderow"><span class="ic">☰</span><span class="n">Πλαϊνή στήλη πάντα ορατή</span><input type="checkbox" id="setside" class="sw"></label>
+    </div>
+    <p class="note">Οι ρυθμίσεις συγχρονίζονται σε όλες τις συσκευές, αν έχεις συνδέσει τον Συγχρονισμό.</p>
+    <div class="row"><button class="btn pri">Τέλος</button></div>
   </form>
 </dialog>
 <dialog id="catdlg">
@@ -492,7 +522,7 @@ function openItem(id,push=true){
 const GIST_DESC='Ειδήσεις · Read Later',GIST_FILE='readlater.json';
 let ghTok=ls.get('ghToken',''),gistId=ls.get('gistId',''),syncT=0,syncing=false;
 const ghApi=(path,opt={})=>fetch('https://api.github.com'+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+ghTok,Accept:'application/vnd.github+json','Content-Type':'application/json'}});
-function syncDot(st){const d=$('#syncdot');d.classList.toggle('on',st==='on');d.classList.toggle('err',st==='err')}
+function syncDot(st){for(const d of [$('#syncdot'),$('#syncdot2')]){d.classList.toggle('on',st==='on');d.classList.toggle('err',st==='err')}}
 async function findGist(){
   if(gistId)return gistId;
   for(let page=1;page<=5;page++){const r=await ghApi('/gists?per_page=100&page='+page);if(!r.ok)throw new Error('HTTP '+r.status);const a=await r.json();
@@ -629,6 +659,13 @@ $('#rmsrc').addEventListener('click',()=>{const s=SM[cur];if(!s)return;$('#siten
   $('#sitedlg').showModal()});
 $('#sitegrps').addEventListener('change',e=>{const s=SM[cur];if(!s)return;cats.mv[s.id]={g:e.target.value,at:Date.now()};saveCats();closed.delete(e.target.value);ls.set('closed',[...closed]);renderSide();renderList()});
 $('#siterm').addEventListener('click',()=>{const s=SM[cur];$('#sitedlg').close();if(!s)return;$('#rmname').textContent='«'+s.name+'»';$('#rmdlg').showModal()});
+/* Settings: όλες οι ρυθμίσεις σε ένα παράθυρο. */
+function renderSet(){for(const b of document.querySelectorAll('.seg [data-view]'))b.classList.toggle('on',(b.dataset.view==='paper')===paper);
+  $('#setunread').checked=$('#unread').checked;$('#setside').checked=!document.body.classList.contains('noside')}
+$('#setbtn').addEventListener('click',()=>{document.body.classList.remove('menu');renderSet();$('#setdlg').showModal()});
+$('#setform').addEventListener('click',e=>{const v=e.target.closest('[data-view]');if(v&&(v.dataset.view==='paper')!==paper){$('#paperbtn').click();renderSet()}});
+$('#setunread').addEventListener('change',e=>{$('#unread').checked=e.target.checked;$('#unread').dispatchEvent(new Event('change'))});
+$('#setside').addEventListener('change',e=>{document.body.classList.toggle('noside',!e.target.checked);ls.set('noside',!e.target.checked);prefChanged()});
 /* Διαχείριση κατηγοριών. */
 function renderCats(){$('#catlist').innerHTML=[...GL].map(([k,n],j)=>`<div class="catrow"><input value="${esc(n)}" data-ck="${esc(k)}" aria-label="Όνομα κατηγορίας"><button type="button" class="btn" data-cmv="-1" data-k="${esc(k)}" aria-label="Πιο πάνω"${j===0?' disabled':''}>↑</button><button type="button" class="btn" data-cmv="1" data-k="${esc(k)}" aria-label="Πιο κάτω"${j===GL.size-1?' disabled':''}>↓</button><button type="button" class="btn" data-cdel="${esc(k)}" aria-label="Διαγραφή">✕</button></div>`).join('')}
 $('#catsbtn').addEventListener('click',()=>{document.body.classList.remove('menu');GL=new Map(groups());renderCats();$('#catname').value='';$('#catdlg').showModal()});
