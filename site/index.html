@@ -153,6 +153,9 @@ dialog::backdrop{background:#0009}
   #menu{display:inline-flex}
   #art h1{font-size:34px}
 }
+/* Σε μεγάλες οθόνες το ☰ κρύβει/εμφανίζει την πλαϊνή στήλη. */
+@media(min-width:701px){#menu{display:inline-flex}body.noside #side{display:none}body.noside #app{grid-template-columns:minmax(0,440px) minmax(0,1fr)}}
+@media(min-width:701px) and (max-width:1000px){body.noside #app{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -239,6 +242,7 @@ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const okUrl=u=>/^https?:\/\//i.test(u||'');
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let favs=ls.get('favs',{}),tomb=ls.get('savedDel',{}),saved=new Map(ls.get('saved',[]).map(o=>[o.id,o])),hidden=new Set(ls.get('hidden',[])),readSet=new Set(ls.get('read',[])),closed=new Set(ls.get('closed',['blog','other']));
+if(ls.get('noside',false))document.body.classList.add('noside');
 let undoT=0,undoIds=[];
 let cats=Object.assign({g:{},mv:{}},ls.get('cats',{}));
 /* Κατηγορίες: οι βασικές (G) + όσες φτιάχνει ο χρήστης. Αλλαγές ονομάτων, διαγραφές και μετακινήσεις sites
@@ -503,7 +507,7 @@ document.addEventListener('click',e=>{
   else if(t.dataset.s){cur=t.dataset.s;history.replaceState(history.state,'','#'+cur);document.body.classList.remove('menu');renderSide();renderList();$('#items').scrollTop=0}
   else if(t.dataset.i)openItem(t.dataset.i);
   else if(t.id==='back'){history.state?.r===1?history.back():closeReader()}
-  else if(t.id==='menu')document.body.classList.add('menu');
+  else if(t.id==='menu'){if(matchMedia('(max-width:700px)').matches)document.body.classList.add('menu');else{const n=document.body.classList.toggle('noside');ls.set('noside',n)}}
   else if(t.id==='scrim')document.body.classList.remove('menu');
   else if(t.id==='prev')step(-1);else if(t.id==='next')step(1);
   else if(t.dataset.share){const it=IM.get(t.dataset.share);if(!it)return;const d={title:it.t,url:it.l};if(navigator.share)navigator.share(d).catch(()=>{});else navigator.clipboard?.writeText(it.l).then(()=>{t.textContent='Αντιγράφηκε'})}
