@@ -210,8 +210,10 @@ body.paper :is(#art,.flipart){max-width:760px;margin:0 auto}
 .np-more{flex:none;font:600 14px/1 "Instrument Sans",system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--acc);background:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
 .np-more:hover{border-color:var(--acc)}
 #flip{position:fixed;overflow:hidden;background:var(--bg);pointer-events:none;backface-visibility:hidden}
-#flip.front{box-shadow:8px 0 30px #0004}
-#read.flipping{background:transparent!important}#read.flipping #art{background:var(--bg);box-shadow:-6px 0 30px #0005;backface-visibility:hidden}
+#curl{position:fixed;pointer-events:none;overflow:hidden}
+#curl .flap{position:absolute;top:0;bottom:0;background:linear-gradient(to right,light-dark(#fbfbfa,#2b2e35) 0%,light-dark(#f1f0ee,#24272d) 55%,light-dark(#d9d8d5,#17191d) 100%);box-shadow:-4px 0 18px #0003,inset -10px 0 18px -8px #0002;border-radius:0 2px 2px 0}
+#curl .cshade{position:absolute;top:0;bottom:0;background:linear-gradient(to right,#0000004d,#0000)}
+#read.flipping{background:transparent!important}#read.flipping #art{background:var(--bg)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -497,34 +499,37 @@ function articleEl(i){
    Συνεχίζοντας το scroll ως το τέλος της κάρτας, το άρθρο φεύγει προς τα πάνω και μπαίνει το επόμενο. */
 let chain=[],chainList=[],busy=false,scrolled=false;
 let navMode=ls.get('nav','h');
-/* Γύρισμα σελίδας (σαν βιβλίο): το τρέχον άρθρο περιστρέφεται γύρω από την αριστερή άκρη και αποκαλύπτει το επόμενο από κάτω·
-   για το προηγούμενο, η σελίδα του επιστρέφει από αριστερά πάνω από το τρέχον. */
-const FLIP_P='perspective(1600px)';
+/* Γύρισμα σελίδας (σαν βιβλίο): η δεξιά άκρη του τρέχοντος άρθρου διπλώνει προς τα αριστερά ακολουθώντας το δάχτυλο·
+   η γραμμή του διπλώματος είναι στη μέση ανάμεσα στο δάχτυλο και τη δεξιά άκρη, η πίσω πλευρά της σελίδας φαίνεται ως «πτερύγιο»
+   και από κάτω αποκαλύπτεται το επόμενο άρθρο. Για το προηγούμενο, η σελίδα του «ξεδιπλώνει» πάνω από το τρέχον. */
 function rbarH(){const b=$('#rbar');return b&&getComputedStyle(b).display!=='none'?b.offsetHeight:0}
 function flipStart(dir,n){
-  const rd=$('#read'),art=$('#art'),r=rd.getBoundingClientRect(),cs=getComputedStyle(rd);
-  const f=document.createElement('div');f.id='flip';const bh=rbarH();Object.assign(f.style,{left:r.left+'px',top:r.top+bh+'px',width:r.width+'px',height:r.height-bh+'px'});
+  const rd=$('#read'),art=$('#art'),r=rd.getBoundingClientRect(),cs=getComputedStyle(rd),bh=rbarH();
+  const box={left:r.left+'px',top:r.top+bh+'px',width:r.width+'px',height:r.height-bh+'px'};
+  const f=document.createElement('div');f.id='flip';Object.assign(f.style,box);
   const inner=document.createElement('div');inner.className='flipart';inner.append(articleEl(n));f.append(inner);
-  const st={rd,art,f,dir,n,pos:rd.style.position,z:rd.style.zIndex};
+  const c=document.createElement('div');c.id='curl';Object.assign(c.style,box);c.innerHTML='<div class="cshade"></div><div class="flap"></div>';
+  const st={rd,art,f,c,dir,n,W:r.width,L:r.left,p:0,pos:rd.style.position,z:rd.style.zIndex};
   if(cs.position==='static'){rd.style.position='relative';rd.style.zIndex='1'}
   const z=+getComputedStyle(rd).zIndex||1;
-  if(dir>0){f.style.zIndex=z-1;rd.classList.add('flipping');
-    const a=art.getBoundingClientRect();art.style.transformOrigin=`${r.left-a.left}px ${r.top+r.height/2-a.top}px`;art.style.transition='none'}
-  else{f.style.zIndex=z+1;f.style.transformOrigin='left center';f.style.transform=FLIP_P+' rotateY(-92deg)';f.classList.add('front')}
-  document.body.append(f);return st}
-function flipSet(st,p){p=Math.max(0,Math.min(1,p));
-  if(st.dir>0){st.art.style.transform=`${FLIP_P} rotateY(${-p*92}deg)`;st.art.style.filter=`brightness(${1-.45*p})`;st.f.style.filter=`brightness(${.75+.25*p})`}
-  else{st.f.style.transform=`${FLIP_P} rotateY(${-92+p*92}deg)`;st.f.style.filter=`brightness(${.6+.4*p})`;st.art.style.filter=`brightness(${1-.25*p})`}}
+  if(dir>0){f.style.zIndex=z-1;rd.classList.add('flipping')}else{f.style.zIndex=z+1;f.classList.add('front')}
+  c.style.zIndex=z+2;
+  document.body.append(f,c);curlSet(st,0);return st}
+function curlSet(st,p){p=Math.max(0,Math.min(1,p));st.p=p;
+  const W=st.W,D=2*W*(st.dir>0?p:1-p),xf=W-D/2;          // D: πόσο έχει μετακινηθεί η άκρη, xf: γραμμή διπλώματος
+  if(st.dir>0){const a=st.art.getBoundingClientRect();st.art.style.clipPath=`inset(0 ${Math.max(0,a.right-(st.L+xf))}px 0 0)`}
+  else st.f.style.clipPath=`inset(0 ${Math.max(0,W-xf)}px 0 0)`;
+  const fl=st.c.querySelector('.flap'),sh=st.c.querySelector('.cshade'),w=D/2;
+  fl.style.left=(W-D)+'px';fl.style.width=w+'px';fl.style.opacity=D<2?0:1;
+  sh.style.left=xf+'px';sh.style.width=Math.min(60,w*.6+8)+'px';sh.style.opacity=D<2?0:Math.min(1,(W-w)/W*1.4)}
 async function flipEnd(st,done){
-  const el=st.dir>0?st.art:st.f,ms=reduce.matches?0:280;
-  for(const e of[st.art,st.f])e.style.transition=`transform ${ms}ms ease-out,filter ${ms}ms ease-out`;
-  flipSet(st,done?1:0);await sleep(ms+20);
+  const from=st.p,to=done?1:0,ms=reduce.matches?0:Math.max(120,340*Math.abs(to-from)),t0=performance.now();
+  await new Promise(res=>{const tick=now=>{const k=ms?Math.min(1,(now-t0)/ms):1,e=1-Math.pow(1-k,3);curlSet(st,from+(to-from)*e);k<1?requestAnimationFrame(tick):res()};requestAnimationFrame(tick)});
   if(done){sel=null;setCurrent(st.n);render(st.n)}
-  st.f.remove();st.rd.classList.remove('flipping');st.rd.style.position=st.pos;st.rd.style.zIndex=st.z;
-  // χωρίς transition, αλλιώς το νέο άρθρο «γυρίζει» ξανά στη θέση του
-  st.art.style.transition='none';for(const p of['transform','transformOrigin','filter'])st.art.style[p]='';st.art.offsetWidth;st.art.style.transition='';
+  st.f.remove();st.c.remove();st.rd.classList.remove('flipping');st.rd.style.position=st.pos;st.rd.style.zIndex=st.z;
+  st.art.style.transition='none';for(const p of['transform','transformOrigin','filter','clipPath'])st.art.style[p]='';st.art.offsetWidth;st.art.style.transition='';
   busy=false}
-async function flipTo(n,dir){if(busy)return;busy=true;const st=flipStart(dir,n);st.f.offsetWidth;await flipEnd(st,true)}
+async function flipTo(n,dir){if(busy)return;busy=true;const st=flipStart(dir,n);await flipEnd(st,true)}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 function nextOf(i){const k=chainList.indexOf(i);return k<0?null:chainList[k+1]||null}
@@ -800,15 +805,15 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
       if(!edge){const k=sel?chainList.indexOf(sel):-1,n=dx<0?chainList[k+1]:chainList[k-1];if(n){busy=true;st=flipStart(dx<0?1:-1,n)}}}
     e.preventDefault();
     if(edge||!st)return;
-    flipSet(st,(st.dir>0?-dx:dx)/innerWidth*1.15);
+    curlSet(st,(st.dir>0?-dx:dx)/(st.W*1.6));
   },{passive:false});
   rd.addEventListener('touchend',()=>{
     if(lock!=='h'){lock=null;return}
     lock=null;
     if(edge){edge=false;if(dx>80)$('#back').click();return}
     if(!st)return;
-    const p=(st.dir>0?-dx:dx)/innerWidth,v=Math.abs(dx)/Math.max(1,Date.now()-t0);
-    flipEnd(st,p>.3||(p>.08&&v>.5));st=null;
+    const v=Math.abs(dx)/Math.max(1,Date.now()-t0);
+    flipEnd(st,st.p>.3||(st.p>.06&&v>.5));st=null;
   },{passive:true});
 }
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
