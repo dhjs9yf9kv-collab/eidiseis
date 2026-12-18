@@ -94,6 +94,8 @@ await pool(sources.filter((s) => s.feeds), 8, async (s) => {
   // Ροή Google News (για sites που μπλοκάρουν την αυτόματη ανάγνωση, π.χ. FATF): πιο πρόσφατα πρώτα, χωρίς « - FATF» στον τίτλο.
   const gnews = /^https:\/\/news\.google\.com\//.test(used);
   if (gnews) feed.items.sort((a, b) => (Date.parse(b.isoDate || b.pubDate) || 0) - (Date.parse(a.isoDate || a.pubDate) || 0));
+  // r: η θέση του άρθρου στη ροή ή στην αρχική σελίδα του site (0 = πρώτο), για τη βαθμολογία σημαντικότητας.
+  let r = 0;
   for (const it of feed.items.slice(0, PER_SOURCE)) {
     const link = okUrl(it.link) ? it.link : okUrl(it.guid) ? it.guid : '';
     const title = (gnews ? strip(it.title).replace(/\s+-\s+[^-]+$/, '') : strip(it.title)) || '(χωρίς τίτλο)';
@@ -101,7 +103,7 @@ await pool(sources.filter((s) => s.feeds), 8, async (s) => {
     const id = s.id + '-' + hash(link || title);
     const d = Date.parse(it.isoDate || it.pubDate || '') || prevDates.get(id) || (feed.scraped ? RUN : 0);
     content[s.id][id] = html;
-    items.push({ id, s: s.id, t: title, l: link, d, x: strip(html).slice(0, 300), img: image(it, html), len: strip(html).length });
+    items.push({ id, s: s.id, t: title, l: link, d, r: r++, x: strip(html).slice(0, 300), img: image(it, html), len: strip(html).length });
   }
   console.log('✓', s.name, feed.items.length, used);
 });
@@ -146,6 +148,32 @@ for (const [sid, map] of Object.entries(content)) {
 }
 for (const it of items) delete it.len;
 items.sort((a, b) => b.d - a.d);
+
+// Θέματα που καλύπτουν πολλά sites: ομαδοποιούμε άρθρα των τελευταίων 48 ωρών με κοινές λέξεις στον τίτλο.
+// k = κλειδί θέματος, v = πόσα διαφορετικά sites το γράφουν. Η εφαρμογή τα χρησιμοποιεί για το «Σημαντικά».
+const STOP = new Set('αυτο αυτη αυτα αυτοι οποιο οποια οποιος μετα κατα προς απο στην στον στις στους τους της των οτι οπως ειναι εχει εχουν μιας ενας πολυ ολοι ολες ολα πριν μεσα οταν αλλα τωρα νεος νεα νεες νεοι νεο ακομα μονο ποιο ποια ποιος γιατι πως που with that this from have will what about after over into more their they your says said than been were when which would could there first year years news amid'.split(' '));
+const toks = (s) => [...new Set(s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ς/g, 'σ').split(/[^a-zα-ω0-9]+/)
+  .filter((w) => w.length >= 4 && !STOP.has(w) && !STOP.has(w.replace(/σ$/, 'ς'))).map((w) => w.slice(0, 6)))];
+{
+  const recent = items.filter((i) => RUN - (i.d || 0) < 48 * 36e5);
+  const T = new Map(recent.map((i) => [i.id, toks(i.t)])), inv = new Map();
+  for (const i of recent) for (const w of T.get(i.id)) { if (!inv.has(w)) inv.set(w, []); inv.get(w).push(i); }
+  const par = new Map(recent.map((i) => [i.id, i.id]));
+  const find = (x) => { while (par.get(x) !== x) { par.set(x, par.get(par.get(x))); x = par.get(x); } return x; };
+  for (const i of recent) {
+    const cnt = new Map(), a = T.get(i.id);
+    for (const w of a) { const l = inv.get(w); if (l.length > 40) continue; for (const j of l) if (j.s !== i.s && j.id > i.id) cnt.set(j, (cnt.get(j) || 0) + 1); }
+    for (const [j, c] of cnt) { const b = T.get(j.id); if (c >= 3 || (c >= 2 && c / Math.min(a.length, b.length) >= 0.5)) par.set(find(i.id), find(j.id)); }
+  }
+  const groups = new Map();
+  for (const i of recent) { const r = find(i.id); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(i); }
+  let n = 0;
+  for (const g of [...groups.values()].filter((g) => new Set(g.map((i) => i.s)).size > 1).sort((a, b) => b.length - a.length)) {
+    const v = new Set(g.map((i) => i.s)).size, k = 't' + (n++).toString(36);
+    for (const i of g) { i.k = k; i.v = v; }
+    if (n <= 12) console.log('Θέμα σε', v, 'sites:', g.slice(0, 3).map((i) => i.t.slice(0, 70)).join(' | '));
+  }
+}
 const ok = Object.fromEntries(meta.map((m) => [m.id, m.ok]));
 await fs.writeFile(path.join(OUT, 'feeds.json'), JSON.stringify({
   updated: Date.now(),

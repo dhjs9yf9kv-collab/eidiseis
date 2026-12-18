@@ -263,6 +263,7 @@ body.paper #art{max-width:760px;margin:0 auto}
     </div>
     <div class="setgrp">
       <div class="setrow"><span class="ic">▦</span><span class="n">Προβολή</span><span class="seg"><button type="button" data-view="list">Λίστα</button><button type="button" data-view="paper">Πρωτοσέλιδο</button></span></div>
+      <div class="setrow"><span class="ic">★</span><span class="n">Πρωτοσέλιδο</span><span class="seg"><button type="button" data-rank="imp">Σημαντικά</button><button type="button" data-rank="new">Πρόσφατα</button></span></div>
       <label class="setrow"><span class="ic">◐</span><span class="n">Μόνο αδιάβαστα</span><input type="checkbox" id="setunread" class="sw"></label>
       <label class="setrow" id="setsiderow"><span class="ic">☰</span><span class="n">Πλαϊνή στήλη πάντα ορατή</span><input type="checkbox" id="setside" class="sw"></label>
     </div>
@@ -406,14 +407,29 @@ const listObs=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersect
 function observeList(){listObs.disconnect();for(const el of document.querySelectorAll('#items .it,#items .pc'))listObs.observe(el)}
 /* Πρωτοσέλιδο: η ίδια λίστα άρθρων στημένη σαν πρώτη σελίδα εφημερίδας. */
 const DAYS=new Intl.DateTimeFormat('el-GR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-function pcard(i,cls='',ex=false){const h=cls.includes('lead')?'h2':'h3';
-  return `<button class="pc ${cls}${readSet.has(i.id)?' read':''}" data-i="${esc(i.id)}">${cls.includes('noimg')||!okUrl(i.img)?'':`<img src="${esc(i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`}<div class="m">${esc(sname(i))}<span> · ${fmt(i.d)}</span>${saved.has(i.id)?' ★':''}</div><${h}>${esc(i.t)}</${h}>${ex&&i.x?`<p>${esc(i.x)}</p>`:''}</button>`}
+let paperImp=null;
+function pcard(i,cls='',ex=false){const cv=paperImp?.get(i.id)?.cov||1;const h=cls.includes('lead')?'h2':'h3';
+  return `<button class="pc ${cls}${readSet.has(i.id)?' read':''}" data-i="${esc(i.id)}">${cls.includes('noimg')||!okUrl(i.img)?'':`<img src="${esc(i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`}<div class="m">${esc(sname(i))}<span> · ${fmt(i.d)}${cv>1?` · σε ${cv} sites`:''}</span>${saved.has(i.id)?' ★':''}</div><${h}>${esc(i.t)}</${h}>${ex&&i.x?`<p>${esc(i.x)}</p>`:''}</button>`}
+/* Σημαντικότητα: ένα θέμα που το γράφουν πολλά sites, που είναι ψηλά στη σελίδα του site και είναι πρόσφατο, ανεβαίνει.
+   Τα άρθρα για το ίδιο θέμα ομαδοποιούνται από τις κοινές λέξεις των τίτλων. */
+let impCache={key:'',map:null};
+function scoreItems(){
+  const key=updated+':'+items.length;if(impCache.key===key)return impCache.map;
+  const now=Math.max(Date.now(),...items.map(i=>i.d||0)),map=new Map();
+  for(const i of items){const cov=i.v||1,age=Math.max(0,(now-(i.d||0))/36e5);
+    const s=(1+1.2*(cov-1))*Math.pow(.5,age/10)*(.4+.6/(1+(i.r??5)/4))*(okUrl(i.img)?1.15:1);map.set(i.id,{s,c:i.k||i.id,cov})}
+  impCache={key,map};return map}
+let rankMode=ls.get('rank','imp');
 function renderPaper(it){
-  const used=new Set(),take=(arr,n,f=()=>true)=>{const o=[];for(const i of arr){if(o.length>=n)break;if(!used.has(i.id)&&f(i)){o.push(i);used.add(i.id)}}return o};
+  const imp=rankMode==='imp'?scoreItems():null;
+  if(imp)it=[...it].sort((a,b)=>(imp.get(b.id)?.s||0)-(imp.get(a.id)?.s||0));
+  const usedC=new Set(),cl=i=>imp?.get(i.id)?.c||i.id;
+  const used=new Set(),take=(arr,n,f=()=>true)=>{const o=[];for(const i of arr){if(o.length>=n)break;if(!used.has(i.id)&&!usedC.has(cl(i))&&f(i)){o.push(i);used.add(i.id);usedC.add(cl(i))}}return o};
+  paperImp=imp;
   const title=$('#title').textContent;
   // Στο πρωτοσέλιδο τα blogs έχουν δική τους ενότητα, όχι θέση στα κύρια θέματα.
   const nb=i=>cur!=='all'||gOf(SM[i.s])!=='blog';
-  const lead=take(it.filter(nb).slice(0,20),1,i=>okUrl(i.img))[0]||take(it,1,nb)[0];
+  const lead=take(it.filter(nb).slice(0,imp?3:20),1,i=>okUrl(i.img))[0]||take(it,1,nb)[0];
   const side=take(it,4,nb);
   let body='';
   const sec=(name,arr,g)=>{if(!arr.length)return'';const f=arr.findIndex(i=>okUrl(i.img));const fi=f<0?null:arr.splice(f,1)[0];
@@ -565,7 +581,7 @@ async function sync(){
     // Αφαιρεμένα sites: ένωση.
     const hb=hidden.size;for(const h of remote.hidden||[])hidden.add(h);ls.set('hidden',[...hidden]);const hidChanged=hidden.size!==hb;
     // Ρυθμίσεις εμφάνισης: κερδίζει η πιο πρόσφατη.
-    let prefs={typo,typoL,paper,closed:[...closed],noside:document.body.classList.contains('noside'),unread:$('#unread').checked,at:prefsAt};
+    let prefs={typo,typoL,paper,rank:rankMode,closed:[...closed],noside:document.body.classList.contains('noside'),unread:$('#unread').checked,at:prefsAt};
     const rp=remote.prefs;if(rp&&rp.at>prefsAt){prefs=rp;applyPrefs(rp)}
     const out={...remote,items:[...saved.values()].sort((a,b)=>b.at-a.at),del,favs,cats,rd:[...rd],hidden:[...hidden],prefs};
     if(hidChanged)applyHidden();
@@ -581,6 +597,7 @@ function applyHidden(){S=S.filter(x=>!hidden.has(x.id));SM=Object.fromEntries(S.
 function applyPrefs(p){prefsAt=p.at;ls.set('prefsAt',prefsAt);
   if(p.typo)typo=Object.assign(typo,p.typo);if(p.typoL)typoL=Object.assign(typoL,p.typoL);applyTypo();
   if(typeof p.paper==='boolean'&&p.paper!==paper){paper=p.paper;ls.set('paper',paper);document.body.classList.toggle('paper',paper);$('#paperbtn').classList.toggle('on',paper);if(!paper&&!sel)welcome()}
+  if(p.rank==='imp'||p.rank==='new'){rankMode=p.rank;ls.set('rank',p.rank)}
   if(Array.isArray(p.closed)){closed=new Set(p.closed);ls.set('closed',p.closed)}
   if(typeof p.noside==='boolean'){document.body.classList.toggle('noside',p.noside);ls.set('noside',p.noside)}
   if(typeof p.unread==='boolean'){$('#unread').checked=p.unread;ls.set('unreadOnly',p.unread)}}
@@ -666,9 +683,10 @@ $('#sitegrps').addEventListener('change',e=>{const s=SM[cur];if(!s)return;cats.m
 $('#siterm').addEventListener('click',()=>{const s=SM[cur];$('#sitedlg').close();if(!s)return;$('#rmname').textContent='«'+s.name+'»';$('#rmdlg').showModal()});
 /* Settings: όλες οι ρυθμίσεις σε ένα παράθυρο. */
 function renderSet(){for(const b of document.querySelectorAll('.seg [data-view]'))b.classList.toggle('on',(b.dataset.view==='paper')===paper);
+  for(const b of document.querySelectorAll('.seg [data-rank]'))b.classList.toggle('on',b.dataset.rank===rankMode);
   $('#setunread').checked=$('#unread').checked;$('#setside').checked=!document.body.classList.contains('noside')}
 $('#setbtn').addEventListener('click',()=>{document.body.classList.remove('menu');renderSet();$('#setdlg').showModal()});
-$('#setform').addEventListener('click',e=>{const v=e.target.closest('[data-view]');if(v&&(v.dataset.view==='paper')!==paper){$('#paperbtn').click();renderSet()}});
+$('#setform').addEventListener('click',e=>{const rk=e.target.closest('[data-rank]');if(rk&&rk.dataset.rank!==rankMode){rankMode=rk.dataset.rank;ls.set('rank',rankMode);prefChanged();renderSet();if(paper)renderList()}const v=e.target.closest('[data-view]');if(v&&(v.dataset.view==='paper')!==paper){$('#paperbtn').click();renderSet()}});
 $('#setunread').addEventListener('change',e=>{$('#unread').checked=e.target.checked;$('#unread').dispatchEvent(new Event('change'))});
 $('#setside').addEventListener('change',e=>{document.body.classList.toggle('noside',!e.target.checked);ls.set('noside',!e.target.checked);prefChanged()});
 /* Διαχείριση κατηγοριών. */
