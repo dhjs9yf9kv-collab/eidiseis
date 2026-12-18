@@ -5,10 +5,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
-          for u in https://www.amla.europa.eu/news-media/news-articles_en https://www.amla.europa.eu/node/feed https://www.amla.europa.eu/rss.xml https://www.fatf-gafi.org/en/the-fatf/news.html https://www.fatf-gafi.org/en/publications.html https://www.fatf-gafi.org/en/rss.xml https://www.eba.europa.eu/rss.xml https://www.eba.europa.eu/publications-and-media/press-releases; do
-            echo "=== $u"; curl -sL -A "$UA" -o /tmp/p -w "%{http_code} %{size_download} %{content_type} %{url_effective}\n" "$u"
-            grep -oiE '<link[^>]+(rss|atom)[^>]*>' /tmp/p | head -5
-            grep -oE 'href="[^"]*"[^>]*>[^<]{30,200}<' /tmp/p | head -12
-            grep -oE '"[^"]*\.(json|model\.json)[^"]*"' /tmp/p | sort -u | head -15
-          done
+          curl -sL https://www.eba.europa.eu/rss.xml | grep -oE '<title>[^<]*</title>|<pubDate>[^<]*' | head -8
+          curl -sL https://www.amla.europa.eu/news-media/news-articles_en -o /tmp/a
+          python3 - <<'P'
+          import re;t=open('/tmp/a').read();i=t.find('<main');print(re.sub(r'\s+',' ',t[i:i+6000]))
+          P
