@@ -1,6 +1,6 @@
 // Κρατά την εφαρμογή και τα τελευταία άρθρα διαθέσιμα χωρίς σύνδεση.
-const C = 'eidiseis-v34';
-const SHELL = ['./', 'index.html', 'purify.min.js', 'manifest.webmanifest', 'apple-touch-icon-4.png', 'icon-192-4.png'];
+const C = 'eidiseis-v35';
+const SHELL = ['./', 'index.html', 'purify.min.js', 'manifest.webmanifest', 'apple-touch-icon-5.png', 'icon-192-5.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
