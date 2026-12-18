@@ -461,6 +461,8 @@ function markRead(id){if(readSet.has(id))return;readSet.add(id);rd.set(id,Date.n
 let saveT,sideT;function saveRead(){clearTimeout(saveT);saveT=setTimeout(()=>{if(rd.size>5000)rd=new Map([...rd].sort((a,b)=>Math.abs(a[1])-Math.abs(b[1])).slice(-5000));ls.set('rd',[...rd]);syncSoon(8000)},400);clearTimeout(sideT);sideT=setTimeout(renderSide,600)}
 function setCurrent(i){
   if(sel===i)return;sel=i;markRead(i.id);
+  // Ίδιο θέμα σε άλλα sites: σημειώνονται κι αυτά ως διαβασμένα.
+  if(i.k)for(const o of items)if(o.k===i.k&&o!==i)markRead(o.id);
   for(const el of document.querySelectorAll('.it.sel'))el.classList.remove('sel');
   const el=document.querySelector(`.it[data-i="${CSS.escape(i.id)}"]`);if(el){el.classList.add('sel');if(!narrow())el.scrollIntoView({block:'nearest'})}
 }
