@@ -49,7 +49,7 @@ a{color:inherit}
 .btn{height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap;display:inline-flex;align-items:center;text-decoration:none}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 #title{font:800 30px/1.05 "Sofia Sans Condensed",sans-serif;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#status{font-size:13px;color:var(--mute);text-align:end}
+#status{font-size:15px;color:var(--mute)}
 .chk{white-space:nowrap}
 .chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);cursor:pointer;min-height:32px}
 .chk input{width:18px;height:18px;accent-color:var(--acc)}
@@ -123,7 +123,7 @@ dialog::backdrop{background:#0009}
 .setrow{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:0 14px;border:0;border-bottom:1px solid var(--line);background:none;text-align:start;font-size:16px;cursor:pointer;color:var(--ink)}
 .setgrp>.setrow:last-child{border-bottom:0}button.setrow:hover,label.setrow:hover{background:var(--hov)}
 .setrow .ic{width:26px;text-align:center;color:var(--acc);font-size:18px;flex:none}.setrow .ic.aa{font-family:"Noto Serif",Georgia,serif;font-size:15px}
-.setrow .n{flex:1}.setrow .ch{color:var(--mute);font-size:20px}.setrow .dot{width:8px;height:8px;border-radius:50%;background:light-dark(#0000002a,#ffffff30)}
+.setrow .n{flex:1}.setrow:has(.seg){flex-wrap:wrap;row-gap:8px;padding-block:10px}.setrow:has(.seg) .n{flex:1 0 auto}.seg{margin-inline-start:auto}.setrow:has(#status){padding-block:10px}.setrow .ch{color:var(--mute);font-size:20px}.setrow .dot{width:8px;height:8px;border-radius:50%;background:light-dark(#0000002a,#ffffff30)}
 .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}.seg button{border:0;background:none;padding:7px 10px;font-size:14px;cursor:pointer;color:var(--ink)}.seg button.on{background:var(--acc);color:#fff}
 .sw{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:14px;background:light-dark(#d5d9df,#3a3f49);position:relative;cursor:pointer;flex:none;margin:0;transition:background .2s}
 .sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
@@ -225,7 +225,6 @@ body.paper #art{max-width:760px;margin:0 auto}
       <div class="row"><button class="btn" id="menu" aria-label="Πηγές">☰</button><h2 id="title">Όλα τα άρθρα</h2><button class="btn" id="favsrc" hidden aria-label="Αγαπημένο">♡</button><button class="btn ico" id="rmsrc" hidden aria-label="Ρυθμίσεις site" title="Κατηγορία ή αφαίρεση site">⋯</button><button class="btn ico" id="markall" aria-label="Mark all as read" title="Mark all as read">✓</button></div>
       <button class="btn sm" id="qchip" hidden></button>
       <input type="checkbox" id="unread" hidden>
-      <div class="row"><span id="status">Φόρτωση…</span></div>
     </div>
     <div id="items"></div>
   </section>
@@ -252,6 +251,9 @@ body.paper #art{max-width:760px;margin:0 auto}
 <dialog id="setdlg">
   <form id="setform" method="dialog">
     <h2>Settings</h2>
+    <div class="setgrp">
+      <div class="setrow"><span class="ic">↻</span><span class="n" id="status">Φόρτωση…</span></div>
+    </div>
     <div class="setgrp">
       <button type="button" class="setrow" id="syncbtn"><span class="ic">⇅</span><span class="n">Συγχρονισμός</span><span class="dot" id="syncdot"></span><span class="ch">›</span></button>
       <button type="button" class="setrow" id="addsrc"><span class="ic">+</span><span class="n">Προσθήκη site</span><span class="ch">›</span></button>
@@ -362,7 +364,7 @@ async function saveOffline(){
   await Promise.all(Array.from({length:4},async()=>{while(q.length&&run===offlineRun){const sid=q.shift();
     try{const r=await fetch('content/'+sid+'.json',{cache:'no-cache'});if(r.ok){const j=await r.json();content[sid]=Promise.resolve(j)}}catch{}
     done++;}}));
-  if(run===offlineRun&&done===ids.length)$('#status').textContent='Ενημέρωση '+when(updated)+' · ✓ offline';
+  if(run===offlineRun&&done===ids.length)$('#status').textContent='Ενημέρωση '+when(updated)+' · ✓ διαθέσιμα και offline';
 }
 addEventListener('online',()=>loadData());
 addEventListener('offline',()=>{$('#status').textContent='Εκτός σύνδεσης · '+when(updated)});
