@@ -52,16 +52,23 @@ async function scrape(s) {
     const { txt, url } = await get(s.url);
     const host = new URL(url).hostname.replace(/^www\./, '');
     const dom = new JSDOM(txt, { url, virtualConsole: vc });
-    const seen = new Set(), out = [];
-    for (const a of dom.window.document.querySelectorAll('a[href]')) {
-      let u; try { u = new URL(a.href); } catch { continue; }
-      u.hash = '';
-      const t = (a.textContent || '').replace(/\s+/g, ' ').trim();
-      if (u.hostname.replace(/^www\./, '') !== host || t.length < 35 || t.length > 220 || u.pathname.split('/').filter(Boolean).length < 2 || seen.has(u.href)) continue;
-      seen.add(u.href);
-      out.push({ title: t, link: u.href });
-      if (out.length >= PER_SOURCE) break;
-    }
+    // Πρώτα μέσα στο <main> της σελίδας (π.χ. AMLA, όπου τα άρθρα είναι σε διευθύνσεις ενός επιπέδου), αλλιώς σε όλη τη σελίδα.
+    const pick = (root, depth) => {
+      const seen = new Set(), out = [];
+      for (const a of root.querySelectorAll('a[href]')) {
+        let u; try { u = new URL(a.href); } catch { continue; }
+        u.hash = '';
+        const t = (a.textContent || '').replace(/\s+/g, ' ').trim();
+        if (u.hostname.replace(/^www\./, '') !== host || t.length < 35 || t.length > 220 || u.pathname.split('/').filter(Boolean).length < depth || seen.has(u.href)) continue;
+        seen.add(u.href);
+        out.push({ title: t, link: u.href });
+        if (out.length >= PER_SOURCE) break;
+      }
+      return out;
+    };
+    const doc = dom.window.document, main = doc.querySelector('main');
+    let out = main ? pick(main, 1) : [];
+    if (out.length < 5) out = pick(doc, 2);
     dom.window.close();
     return out.length >= 5 ? { items: out, scraped: true } : null;
   } catch { return null; }
@@ -84,9 +91,12 @@ await pool(sources.filter((s) => s.feeds), 8, async (s) => {
   if (!feed) { console.log('✗', s.name); return; }
   feedMap[s.id] = used;
   content[s.id] = {};
+  // Ροή Google News (για sites που μπλοκάρουν την αυτόματη ανάγνωση, π.χ. FATF): πιο πρόσφατα πρώτα, χωρίς « - FATF» στον τίτλο.
+  const gnews = /^https:\/\/news\.google\.com\//.test(used);
+  if (gnews) feed.items.sort((a, b) => (Date.parse(b.isoDate || b.pubDate) || 0) - (Date.parse(a.isoDate || a.pubDate) || 0));
   for (const it of feed.items.slice(0, PER_SOURCE)) {
     const link = okUrl(it.link) ? it.link : okUrl(it.guid) ? it.guid : '';
-    const title = strip(it.title) || '(χωρίς τίτλο)';
+    const title = (gnews ? strip(it.title).replace(/\s+-\s+[^-]+$/, '') : strip(it.title)) || '(χωρίς τίτλο)';
     const html = it.contentEncoded || it.content || it.summary || '';
     const id = s.id + '-' + hash(link || title);
     const d = Date.parse(it.isoDate || it.pubDate || '') || prevDates.get(id) || (feed.scraped ? RUN : 0);
@@ -103,7 +113,7 @@ await pool(Object.keys(content), 8, async (sid) => {
 });
 const need = [];
 for (const it of items) {
-  if (it.len > 1200 || !it.l) continue;
+  if (it.len > 1200 || !it.l || /^https:\/\/news\.google\.com\//.test(it.l)) continue;
   const old = prevContent[it.s]?.[it.id];
   if (old?.full) { content[it.s][it.id] = old.html; it.full = 1; continue; }
   need.push(it);
