@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TheatroLand</title>
+<meta name="theme-color" content="#f1f2f4" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="TheatroLand">
+<meta name="referrer" content="no-referrer">
+<link rel="apple-touch-icon" href="apple-touch-icon-1.png">
+<link rel="icon" href="icon-192-1.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Literata:opsz,wght@7..72,400;7..72,600&family=Noto+Serif:wght@400;600&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1115);--ink:light-dark(#111,#eef0f4);--mute:light-dark(#5f6672,#9aa3b0);--line:light-dark(#e3e6eb,#262a33);--side:light-dark(#f1f2f4,#1a1d23);--sink:light-dark(#1c1f24,#e6e8ec);--smute:light-dark(#6b7280,#9aa3b0);--shov:light-dark(#0000000d,#ffffff12);--acc:light-dark(#b3122e,#ff5a6e);--err:#d93025;--hov:light-dark(#fbeff1,#2a1519);--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+a{color:inherit}
+#app{display:grid;grid-template-columns:260px minmax(0,400px) minmax(0,1fr);height:100dvh}
+#side{background:var(--side);color:var(--sink);border-inline-end:1px solid var(--line);overflow-y:auto;padding:calc(var(--st) + 0px) 0 calc(24px + var(--sb)) var(--sl);overscroll-behavior:contain}
+#brand{padding:24px 20px 14px}
+#brand h1{font:800 44px/1 "Sofia Sans Condensed",sans-serif;margin:0}
+#brand h1 span{color:var(--acc)}
+#brand p{margin:6px 0 0;font-size:13px;color:var(--smute)}
+.grp{margin-top:12px}
+.grp h2{font:700 15px/1 "Sofia Sans Condensed",sans-serif;color:var(--smute);margin:0;padding:12px 20px;display:flex;justify-content:space-between;cursor:pointer;user-select:none}
+.src{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;text-align:start;padding:8px 20px;min-height:44px;cursor:pointer;font-size:15px;color:var(--sink);text-decoration:none}
+.src:hover{background:var(--shov)}.src.on{background:var(--acc);color:#fff}
+.src .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.src .c{font-size:12px;opacity:.75}
+.src .dot{width:7px;height:7px;border-radius:50%;flex:none;background:light-dark(#0000002a,#ffffff30)}
+.src.ok .dot{background:#5fd38a}.src.bad .dot{background:var(--err)}.src.on .dot{background:#fff}
+.grp.closed .src{display:none}
+#list{border-inline-end:1px solid var(--line);height:100dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* Η πάνω μπάρα μένει σταθερή· η λωρίδα από πάνω καλύπτει τη γραμμή κατάστασης του iPhone. */
+#list::before{content:'';display:block;position:sticky;top:0;height:var(--st);background:var(--bg);z-index:3}
+#bar{position:sticky;top:var(--st);z-index:3;padding:12px 16px 12px;border-bottom:1px solid var(--line);display:grid;gap:10px;background:var(--bg)}
+#bar .row{display:flex;gap:8px;align-items:center}
+#sidetools{display:flex;gap:8px;padding:0 16px 10px 20px}
+#q{flex:1;height:44px;border:1px solid light-dark(#d7dbe1,#2e333d);border-radius:10px;padding:0 12px;background:light-dark(#fff,#111419);color:var(--sink);font-size:16px}
+#paperbtn{display:none}
+#refresh{position:relative}#refresh.new{color:var(--acc);border-color:var(--acc)}#refresh.new::after{content:'';position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--acc)}
+#qchip{justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--acc)}
+.btn{height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap;display:inline-flex;align-items:center;text-decoration:none}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+#title{font:800 30px/1.05 "Sofia Sans Condensed",sans-serif;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#status{font-size:15px;color:var(--mute)}
+.chk{white-space:nowrap}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);cursor:pointer;min-height:32px}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+#items{padding-bottom:var(--sb)}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 16px;cursor:pointer;padding-inline-start:calc(16px + var(--sl))}
+.it:hover{background:var(--hov)}
+.it.sel{background:var(--hov);box-shadow:inset 4px 0 var(--acc)}
+.it .m{font-size:12.5px;color:var(--mute);display:flex;gap:8px}
+.it .m b{color:var(--acc);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it h3{margin:3px 0 0;font-weight:600;font-family:var(--lf,"Noto Serif",Georgia,serif);font-size:var(--ls,17px);line-height:1.3}
+.it.read h3{color:var(--mute);font-weight:400}
+.it p{margin:5px 0 0;font-family:var(--lf2,inherit);font-size:calc(var(--ls,17px) - 3px);color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.it img{width:76px;height:76px;object-fit:cover;border-radius:8px;background:var(--line)}
+.it.read img{opacity:.55}
+#read{overflow-y:auto;overflow-x:hidden;height:100dvh;-webkit-overflow-scrolling:touch}
+#rbar{display:none}
+:is(#art,.flipart){max-width:720px;margin:0 auto;padding:48px 32px calc(80px + var(--sb))}
+:is(#art,.flipart) .m{font-size:14px;color:var(--mute);margin-bottom:12px}
+:is(#art,.flipart) .m b{color:var(--acc)}
+:is(#art,.flipart) h1{font:800 44px/1.05 "Sofia Sans Condensed",sans-serif;margin:0 0 18px}
+:is(#art,.flipart) .hero{width:100%;max-height:420px;object-fit:cover;border-radius:10px;margin:0 0 22px;display:block}
+:is(#art,.flipart){transition:transform .26s ease,opacity .26s ease}
+#art.out-up{transform:translateY(-60px);opacity:0}#art.out-down{transform:translateY(60px);opacity:0}
+#art.in-up{transform:translateY(80px);opacity:0;transition:none}#art.in-down{transform:translateY(-80px);opacity:0;transition:none}
+.nextcard{margin-top:56px;min-height:78dvh;display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line);padding-top:22px}
+.nc-hint{font-size:14px;color:var(--mute);text-align:center}
+.nc-arrow{display:inline-block;color:var(--acc);font-weight:700;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.nc-box{display:grid;gap:8px;text-align:start;border:0;border-radius:14px;background:var(--hov);padding:18px;cursor:pointer}
+.nc-box img{width:100%;max-height:220px;object-fit:cover;border-radius:10px}
+.nc-src{font-size:13px;color:var(--acc);font-weight:600}
+.nc-t{font:800 28px/1.08 "Sofia Sans Condensed",sans-serif}
+.nc-bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden}.nc-bar i{display:block;height:100%;width:0;background:var(--acc)}
+.nc-trig{height:1px;margin-top:auto}
+.prevcard{min-height:60dvh;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:28px}
+.prevcard .nc-trig{margin:0 0 auto}
+.nc-arrow.down{animation-name:bobd}@keyframes bobd{50%{transform:translateY(4px)}}
+.nc-end{padding:40px 0;text-align:center;color:var(--mute)}
+:is(#art,.flipart) .acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+:is(#art,.flipart) .body{font-family:var(--rf,"Noto Serif",Georgia,serif);font-size:var(--rs,19px);line-height:1.7;overflow-wrap:break-word}
+:is(#art,.flipart) .body p{margin:0 0 1.1em}:is(#art,.flipart) .body a{color:var(--acc)}
+:is(#art,.flipart) .body img{max-width:100%;height:auto;border-radius:8px;display:block;margin:1em 0}
+:is(#art,.flipart) .body h1,:is(#art,.flipart) .body h2,:is(#art,.flipart) .body h3{font-family:"Sofia Sans Condensed",sans-serif;line-height:1.1}
+:is(#art,.flipart) .body blockquote{border-inline-start:3px solid var(--acc);margin:1em 0;padding-inline-start:1em;font-style:italic}
+:is(#art,.flipart) .body figure{margin:1em 0}:is(#art,.flipart) .body figcaption{font-size:14px;color:var(--mute)}
+:is(#art,.flipart) .body pre,:is(#art,.flipart) .body table{display:block;overflow-x:auto;max-width:100%}
+.empty{padding:40px 24px;color:var(--mute);max-width:560px}
+.empty h2{font:800 38px/1.05 "Sofia Sans Condensed",sans-serif;color:var(--ink);margin:0 0 14px}
+.empty .big{font:800 120px/.9 "Sofia Sans Condensed",sans-serif;color:var(--acc);margin:0 0 10px}
+#menu,#scrim{display:none}
+#addsrc{margin-top:4px}
+.btn.save{font-size:22px;padding:0 12px;color:#e0a400}
+.btn.save.on{border-color:#f5c04a;background:color-mix(in srgb,#f5c04a 18%,var(--bg))}
+.it .star{color:#e0a400}
+dialog{border:0;border-radius:16px;padding:0;width:min(440px,calc(100vw - 32px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0009}
+#addform,#rmform,#syncform,#fontform{padding:22px;display:grid;gap:14px}
+#fontform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}
+.szrow{display:flex;align-items:center;justify-content:space-between;gap:12px}.szrow .btn{width:64px;font-size:18px}#fsval{font-weight:600}
+#fflist{border:0;padding:0;margin:0;display:grid;gap:6px}
+#fflist label{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:18px;cursor:pointer}
+#fflist label:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+#fflist input{accent-color:var(--acc);width:18px;height:18px}
+.ffprev{margin:0;padding:12px;border-radius:10px;background:var(--hov);line-height:1.6}
+#fontform .row{display:flex;justify-content:flex-end}
+.btn.aa{font-family:"Noto Serif",Georgia,serif;font-size:18px}
+#syncform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}#syncform p,#syncform ol{margin:0}#syncform .note{font-size:14px;color:var(--mute)}#syncform ol{padding-inline-start:20px}#syncform a{color:var(--acc)}#syncform label{display:grid;gap:6px;font-weight:600;font-size:15px}#tokin{height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg)}#syncform .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#syncdot.on,#syncdot2.on{background:#5fd38a}#syncdot.err,#syncdot2.err{background:var(--err)}
+#setform{padding:22px;display:grid;gap:14px}#setform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}#setform .note{font-size:13px;color:var(--mute);margin:0}#setform .row{display:flex;justify-content:flex-end}
+.setgrp{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.setrow{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:0 14px;border:0;border-bottom:1px solid var(--line);background:none;text-align:start;font-size:16px;cursor:pointer;color:var(--ink)}
+.setgrp>.setrow:last-child{border-bottom:0}button.setrow:hover,label.setrow:hover{background:var(--hov)}
+.setrow .ic{width:26px;text-align:center;color:var(--acc);font-size:18px;flex:none}.setrow .ic.aa{font-family:"Noto Serif",Georgia,serif;font-size:15px}
+.setrow .n{flex:1}.setrow:has(.seg){flex-wrap:wrap;row-gap:8px;padding-block:10px}.setrow:has(.seg) .n{flex:1 0 auto}.seg{margin-inline-start:auto}.setrow:has(#status){padding-block:10px}.setrow .ch{color:var(--mute);font-size:20px}.setrow .dot{width:8px;height:8px;border-radius:50%;background:light-dark(#0000002a,#ffffff30)}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}.seg button{border:0;background:none;padding:7px 10px;font-size:14px;cursor:pointer;color:var(--ink)}.seg button.on{background:var(--acc);color:#fff}
+.sw{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:14px;background:light-dark(#d5d9df,#3a3f49);position:relative;cursor:pointer;flex:none;margin:0;transition:background .2s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+.sw:checked{background:var(--acc)}.sw:checked::after{transform:translateX(18px)}
+@media(max-width:700px){#setsiderow{display:none}}
+#rmform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}#rmform p{margin:0}#rmform .note{font-size:14px;color:var(--mute)}#rmform .row{display:flex;gap:8px;justify-content:flex-end}
+#rmsrc[hidden],#favsrc[hidden],#markall[hidden],#qchip[hidden],#syncout[hidden],#syncnow[hidden]{display:none}
+.btn.sm{height:34px;font-size:14px;padding:0 12px}
+.btn.danger{color:var(--err)}
+#catform,#siteform{padding:22px;display:grid;gap:14px}
+#catform h2,#siteform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}#catform .note{font-size:14px;color:var(--mute);margin:0}
+#catform .row,#siteform .row{display:flex;gap:8px;justify-content:flex-end}
+#catlist{display:grid;gap:6px}.catrow,.catnew{display:flex;gap:8px}
+.catrow input,.catnew input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink)}
+.catrow .btn{width:auto;min-width:40px;padding:0 8px;justify-content:center}.catrow .btn:disabled{opacity:.3}.catrow .btn.sure{background:var(--err);border-color:var(--err);color:#fff}
+.gempty{margin:0;padding:0 20px 8px;font-size:13px;color:var(--smute)}
+#sitegrps,#addgrps{border:0;padding:0;margin:0;display:grid;gap:4px}#sitegrps legend,#addgrps legend{font-weight:600;font-size:15px;margin-bottom:4px}
+#sitegrps label,#addform #addgrps label{display:flex;align-items:center;gap:10px;font-weight:400;min-height:40px}
+#sitegrps input,#addgrps input{accent-color:var(--acc);width:18px;height:18px}
+#favsrc{font-size:22px;padding:0 12px;color:var(--acc)}
+.btn.ico{width:44px;padding:0;justify-content:center;font-size:20px}#menu{width:44px;justify-content:center;padding:0}
+#addform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}
+#addform label{display:grid;gap:6px;font-weight:600;font-size:15px}
+#addurl{height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg);font-weight:400}
+#addform fieldset{border:0;padding:0;margin:0;display:grid;gap:4px}
+#addform legend{font-weight:600;font-size:15px;margin-bottom:4px}
+#addform fieldset label{display:flex;align-items:center;gap:10px;font-weight:400;min-height:40px}
+#addform fieldset input{width:20px;height:20px;accent-color:var(--acc)}
+#addform .note{margin:0;font-size:14px;color:var(--mute)}
+#addform .row{display:flex;gap:8px;justify-content:flex-end}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:1000px){
+  #app{grid-template-columns:240px minmax(0,1fr)}
+  #read{position:fixed;inset:0;background:var(--bg);z-index:5;transform:translateX(100%);transition:transform .25s ease;visibility:hidden}
+  body.reading #read{transform:none;visibility:visible}
+  #rbar{display:flex;position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:calc(6px + var(--st)) calc(12px + var(--sr)) 6px calc(12px + var(--sl));gap:8px;justify-content:space-between}
+  :is(#art,.flipart){padding:22px calc(20px + var(--sr)) calc(60px + var(--sb)) calc(20px + var(--sl))}
+}
+@media(max-width:700px){
+  #app{grid-template-columns:minmax(0,1fr)}
+  #side{position:fixed;inset:0 25% 0 0;z-index:7;transform:translateX(-100%);transition:transform .25s ease;visibility:hidden}
+  body.menu #side{transform:none;visibility:visible}
+  body.menu #scrim{display:block;position:fixed;inset:0;background:#0008;z-index:6}
+  #menu{display:inline-flex}
+  :is(#art,.flipart) h1{font-size:34px}
+}
+/* Σε μεγάλες οθόνες το ☰ κρύβει/εμφανίζει την πλαϊνή στήλη. */
+@media(min-width:701px){#menu{display:inline-flex}body.noside #side{display:none}body.noside #app{grid-template-columns:minmax(0,440px) minmax(0,1fr)}}
+@media(min-width:701px) and (max-width:1000px){body.noside #app{grid-template-columns:minmax(0,1fr)}}
+/* Πρωτοσέλιδο */
+#paperbtn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+@media(min-width:701px){body.paper #app{grid-template-columns:260px minmax(0,1fr)}body.paper.noside #app{grid-template-columns:minmax(0,1fr)}}
+body.paper #list{border:0}
+body.paper #read{position:fixed;inset:0;background:var(--bg);z-index:5;transform:translateX(100%);transition:transform .25s ease;visibility:hidden}
+body.paper.reading #read{transform:none;visibility:visible}
+body.paper #rbar{display:flex;position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:calc(6px + var(--st)) calc(12px + var(--sr)) 6px calc(12px + var(--sl));gap:8px;justify-content:space-between}
+body.paper :is(#art,.flipart){max-width:760px;margin:0 auto}
+.np{max-width:1200px;margin:0 auto;padding:6px calc(20px + var(--sr)) 48px calc(20px + var(--sl))}
+.np-mast{text-align:center;border-bottom:4px double var(--ink);padding:6px 0 10px;margin-bottom:20px}
+.np-mast h1{font:700 clamp(34px,6vw,64px)/1.05 "Source Serif 4",Georgia,serif;margin:6px 0;letter-spacing:-.01em}
+.np-date b{color:var(--acc);font-weight:600}
+.np-date{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.np-top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;border-bottom:1px solid var(--line);padding-bottom:22px}
+.np-side{border-inline-start:1px solid var(--line);padding-inline-start:22px;display:flex;flex-direction:column}
+.np-side .pc{border-bottom:1px solid var(--line);padding:12px 0}.np-side .pc:first-child{padding-top:0}.np-side .pc:last-child{border:0}
+.pc{display:block;width:100%;text-align:start;background:none;border:0;padding:0;margin:0;cursor:pointer;color:inherit;font:inherit}
+.pc img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;margin-bottom:10px;background:var(--line)}
+.pc .m{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--acc);font-weight:600}.pc .m span{color:var(--mute);font-weight:400}
+.pc h3{font:600 20px/1.22 "Source Serif 4",Georgia,serif;margin:5px 0 0}
+.pc.lead h2{font:700 clamp(28px,3.6vw,44px)/1.08 "Source Serif 4",Georgia,serif;margin:8px 0 0;letter-spacing:-.01em}
+.pc p{font:16px/1.5 "Source Serif 4",Georgia,serif;color:var(--mute);margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.pc.lead p{font-size:18px}
+.np-side .pc p{-webkit-line-clamp:2;font-size:15px}
+.pc.read h2,.pc.read h3{color:var(--mute)}
+.pc:hover h2,.pc:hover h3{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.np-sec{display:flex;justify-content:space-between;align-items:center;gap:12px;font:800 24px/1 "Sofia Sans Condensed",sans-serif;text-transform:uppercase;letter-spacing:.03em;border-top:2px solid var(--ink);padding-top:8px;margin:30px 0 16px}
+.np-grid{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px 22px}
+.pc.feat h3{font-size:28px;line-height:1.12}.np-st{border:0;padding-bottom:0;margin-bottom:24px}
+@media(max-width:700px){
+  .np-top{grid-template-columns:minmax(0,1fr)}.np-side{border:0;padding:0;border-top:1px solid var(--line);padding-top:12px}
+  .np-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
+  .pc h3{font-size:17px}.pc.feat h3{font-size:24px}
+}
+.np-more{flex:none;font:600 14px/1 "Instrument Sans",system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--acc);background:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
+.np-more:hover{border-color:var(--acc)}
+#flip{position:fixed;overflow:hidden;background:var(--bg);pointer-events:none;backface-visibility:hidden}
+#curl{position:fixed;pointer-events:none;overflow:hidden}
+#curl{filter:drop-shadow(-3px 2px 10px #00000040)}
+#curl .flap,#curl .cshade{position:absolute;inset:0}
+#read.flipping{background:transparent!important}#read.flipping #art{background:var(--bg)}
+.endacts{display:flex;justify-content:center;margin-top:28px}
+#addsrc,#catsbtn,#rmsrc,#favsrc{display:none!important}
+.it .m b.dt{color:var(--mute);font-weight:500}
+.shinfo{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;margin:0 0 24px;overflow:hidden;font-size:15px}
+.shinfo div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.shinfo div:last-child{border-bottom:0}.shinfo dt{color:var(--mute);margin:0}.shinfo dd{margin:0;font-weight:500}
+.shbadge{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;background:var(--hov);color:var(--acc);margin-inline-start:6px;vertical-align:middle}
+:is(#art,.flipart) .body pre{white-space:pre-wrap;font-family:inherit;overflow-x:visible}
+.credits{white-space:pre-line;font-size:15px;line-height:1.6;color:var(--mute);border-top:1px solid var(--line);margin-top:28px;padding-top:16px}
+.credits h2{font:800 22px/1 "Sofia Sans Condensed",sans-serif;color:var(--ink);margin:0 0 10px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav id="side">
+    <div id="brand"><h1>Theatro<span>Land</span></h1><p>Νέα, κριτικές και οδηγός παραστάσεων</p></div>
+    <div id="sidetools"><input id="q" type="search" placeholder="Αναζήτηση" enterkeyhint="search" aria-label="Αναζήτηση"><button id="paperbtn" hidden></button></div>
+    <button class="src" id="setbtn"><span class="dot" id="syncdot2"></span><span class="n">⚙ Settings</span></button>
+    <div id="srcs"></div>
+  </nav>
+  <div id="scrim"></div>
+  <section id="list">
+    <div id="bar">
+      <div class="row"><button class="btn" id="menu" aria-label="Πηγές">☰</button><h2 id="title">Όλα τα άρθρα</h2><button class="btn" id="favsrc" hidden aria-label="Αγαπημένο">♡</button><button class="btn ico" id="rmsrc" hidden aria-label="Ρυθμίσεις site" title="Κατηγορία ή αφαίρεση site">⋯</button><button class="btn ico" id="markall" aria-label="Mark all as read" title="Mark all as read">✓</button><button class="btn ico" id="refresh" aria-label="Ανανέωση" title="Ανανέωση">↻</button></div>
+      <button class="btn sm" id="qchip" hidden></button>
+      <input type="checkbox" id="unread" hidden>
+    </div>
+    <div id="items"></div>
+  </section>
+  <main id="read"><div id="rbar"><button class="btn" id="back">‹ Πίσω</button><span style="display:flex;gap:8px"><button class="btn" id="prev" aria-label="Προηγούμενο">↑</button><button class="btn" id="next" aria-label="Επόμενο">↓</button></span></div><div id="art"></div></main>
+</div>
+<dialog id="adddlg">
+  <form id="addform">
+    <h2>Προσθήκη site</h2>
+    <label>Διεύθυνση του site<input id="addurl" type="text" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="π.χ. www.kathimerini.gr" required></label>
+    <fieldset id="addgrps"><legend>Κατηγορία</legend>
+    </fieldset>
+    <p class="note">Θα ανοίξει το GitHub με το αίτημα έτοιμο. Πάτα <b>Create</b> και σε 3–5 λεπτά το site θα εμφανιστεί εδώ. Αν δεν έχει άρθρα, θα σου το γράψει εκεί.</p>
+    <div class="row"><button type="button" class="btn" id="addcancel">Άκυρο</button><button class="btn pri">Συνέχεια</button></div>
+  </form>
+</dialog>
+<dialog id="rmdlg">
+  <form id="rmform">
+    <h2>Αφαίρεση site</h2>
+    <p>Να αφαιρεθεί το <b id="rmname"></b> από την εφαρμογή;</p>
+    <p class="note">Θα κρυφτεί αμέσως σε αυτή τη συσκευή. Μετά θα ανοίξει το GitHub: πάτα <b>Create</b> για να αφαιρεθεί οριστικά και από τις υπόλοιπες συσκευές σου.</p>
+    <div class="row"><button type="button" class="btn" id="rmcancel">Άκυρο</button><button class="btn pri">Αφαίρεση</button></div>
+  </form>
+</dialog>
+<dialog id="setdlg">
+  <form id="setform" method="dialog">
+    <h2>Settings</h2>
+    <div class="setgrp">
+      <div class="setrow"><span class="ic">↻</span><span class="n" id="status">Φόρτωση…</span></div>
+    </div>
+    <div class="setgrp">
+      <button type="button" class="setrow" id="syncbtn"><span class="ic">⇅</span><span class="n">Συγχρονισμός</span><span class="dot" id="syncdot"></span><span class="ch">›</span></button>
+      <button type="button" class="setrow" id="addsrc"><span class="ic">+</span><span class="n">Προσθήκη site</span><span class="ch">›</span></button>
+      <button type="button" class="setrow" id="catsbtn"><span class="ic">✎</span><span class="n">Κατηγορίες</span><span class="ch">›</span></button>
+    </div>
+    <div class="setgrp">
+      <button type="button" class="setrow" data-aa="art"><span class="ic aa">Aa</span><span class="n">Γραμματοσειρά άρθρων</span><span class="ch">›</span></button>
+      <button type="button" class="setrow" data-aa="list"><span class="ic aa">Aa</span><span class="n">Γραμματοσειρά λίστας</span><span class="ch">›</span></button>
+    </div>
+    <div class="setgrp">
+      <div class="setrow"><span class="ic">▦</span><span class="n">Προβολή</span><span class="seg"><button type="button" data-view="list">Λίστα</button><button type="button" data-view="paper">Πρωτοσέλιδο</button></span></div>
+      <div class="setrow"><span class="ic">★</span><span class="n">Πρωτοσέλιδο</span><span class="seg"><button type="button" data-rank="imp">Σημαντικά</button><button type="button" data-rank="new">Πρόσφατα</button></span></div>
+      <div class="setrow"><span class="ic">⇄</span><span class="n">Αλλαγή άρθρου</span><span class="seg"><button type="button" data-nav="v">Scroll ↕</button><button type="button" data-nav="h">Σύρσιμο ↔</button></span></div>
+      <label class="setrow"><span class="ic">◐</span><span class="n">Μόνο αδιάβαστα</span><input type="checkbox" id="setunread" class="sw"></label>
+      <label class="setrow" id="setsiderow"><span class="ic">☰</span><span class="n">Πλαϊνή στήλη πάντα ορατή</span><input type="checkbox" id="setside" class="sw"></label>
+    </div>
+    <p class="note">Τα άρθρα και οι παραστάσεις έρχονται από το <a href="https://theatroland.gr/" target="_blank" rel="noopener" style="color:var(--acc)">theatroland.gr</a>. Οι ρυθμίσεις συγχρονίζονται σε όλες τις συσκευές, αν έχεις συνδέσει τον Συγχρονισμό.</p>
+    <div class="row"><button class="btn pri">Τέλος</button></div>
+  </form>
+</dialog>
+<dialog id="catdlg">
+  <form id="catform" method="dialog">
+    <h2>Κατηγορίες</h2>
+    <p class="note">Άλλαξε το όνομα πατώντας πάνω του και τη σειρά με τα ↑ ↓. Με το ✕ σβήνεις μια κατηγορία· τα sites της πάνε στο «Χωρίς κατηγορία». Για να αλλάξεις την κατηγορία ενός site, άνοιξέ το και πάτα το ⋯ πάνω δεξιά.</p>
+    <div id="catlist"></div>
+    <div class="catnew"><input id="catname" type="text" placeholder="Νέα κατηγορία" autocomplete="off"><button type="button" class="btn pri" id="catadd">Προσθήκη</button></div>
+    <div class="row"><button class="btn">Τέλος</button></div>
+  </form>
+</dialog>
+<dialog id="sitedlg">
+  <form id="siteform" method="dialog">
+    <h2 id="sitename"></h2>
+    <fieldset id="sitegrps"><legend>Κατηγορία</legend></fieldset>
+    <div class="row" style="justify-content:space-between"><button type="button" class="btn danger" id="siterm">Αφαίρεση site</button><button class="btn pri">Τέλος</button></div>
+  </form>
+</dialog>
+<dialog id="syncdlg">
+  <form id="syncform">
+    <h2>Συγχρονισμός</h2>
+    <p class="note">Read Later, διαβασμένα άρθρα και ρυθμίσεις εμφάνισης συγχρονίζονται μέσω του GitHub σου, σε ένα ιδιωτικό αρχείο (secret gist). Χρειάζεται ένα «κλειδί» που φτιάχνεις μία φορά και το βάζεις σε κάθε συσκευή.</p>
+    <ol class="note"><li><a id="tokenlink" target="_blank" rel="noopener">Φτιάξε το κλειδί εδώ ↗</a>: κάτω-κάτω πάτα <b>Generate token</b> και αντίγραψέ το.</li><li>Επικόλλησέ το εδώ και πάτα «Σύνδεση». Κάνε το ίδιο σε κάθε συσκευή (iPhone, Mac, iPad).</li></ol>
+    <label>Κλειδί GitHub<input id="tokin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_…"></label>
+    <p class="note" id="syncmsg"></p>
+    <p class="note" id="syncinfo"></p>
+    <div class="row"><button type="button" class="btn" id="syncout">Αποσύνδεση</button><button type="button" class="btn" id="syncnow">Συγχρονισμός τώρα</button><button type="button" class="btn" id="syncclose">Κλείσιμο</button><button class="btn pri" id="syncgo">Σύνδεση</button></div>
+  </form>
+</dialog>
+<dialog id="fontdlg">
+  <form id="fontform" method="dialog">
+    <h2 id="fonttitle">Κείμενο</h2>
+    <div class="szrow"><button type="button" class="btn ico" id="fsminus" aria-label="Μικρότερα">A−</button><span id="fsval"></span><button type="button" class="btn ico" id="fsplus" aria-label="Μεγαλύτερα">A+</button></div>
+    <fieldset id="fflist"></fieldset>
+    <p class="ffprev" id="ffprev">Η γρήγορη καφέ αλεπού πηδάει πάνω από τον τεμπέλη σκύλο.</p>
+    <div class="row"><button class="btn pri">Τέλος</button></div>
+  </form>
+</dialog>
+<script src="purify.min.js"></script>
+<script>
+{
+const G={shows:'Οδηγός παραστάσεων',arthra:'Άρθρα',media:'Βίντεο & φωτογραφίες',games:'Παιχνίδια'};
+/* Οδηγός παραστάσεων: προβολές που φτιάχνονται από τις ημερομηνίες και το είδος κάθε παράστασης. */
+const SV={now:'Παίζουν τώρα',soon:'Έρχονται',last:'Τελευταίες παραστάσεις',kids:'Παιδικές & εφηβικές'};
+const isShow=i=>i?.s==='shows';
+let TODAY='',GEN={};
+const dshort=s=>s?new Date(s+'T12:00').toLocaleDateString('el-GR',{day:'numeric',month:'short'}):'';
+const drange=h=>h.st&&h.en?dshort(h.st)+' – '+dshort(h.en):h.st?'από '+dshort(h.st):h.en?'έως '+dshort(h.en):'';
+const addDays=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const showView=c=>c in SV||c.startsWith('e-');
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl=u=>/^https?:\/\//i.test(u||'');
+/* Η εφαρμογή μοιράζεται το ίδιο origin με τις Ειδήσεις: όλα τα κλειδιά έχουν πρόθεμα «tl.». Το κλειδί GitHub και η γραμματοσειρά
+   παίρνονται από τις Ειδήσεις αν δεν έχουν οριστεί εδώ. */
+const LS_SHARED=new Set(['ghToken','typo','typoL']);
+const ls={get(k,d){try{const v=localStorage.getItem('tl.'+k);if(v===null&&LS_SHARED.has(k))return JSON.parse(localStorage.getItem(k))??d;return JSON.parse(v)??d}catch{return d}},set(k,v){try{localStorage.setItem('tl.'+k,JSON.stringify(v))}catch{}}};
+let favs=ls.get('favs',{}),tomb=ls.get('savedDel',{}),saved=new Map(ls.get('saved',[]).map(o=>[o.id,o])),hidden=new Set(ls.get('hidden',[])),readSet=new Set(ls.get('read',[])),closed=new Set(ls.get('closed',['games']));
+if(ls.get('noside',false))document.body.classList.add('noside');
+let undoT=0,undoIds=[];
+/* Διαβασμένα με χρόνο: θετικός = διαβάστηκε τότε, αρνητικός = ξανάγινε αδιάβαστο τότε (για σωστό συγχρονισμό). */
+let rd=new Map(ls.get('rd',null)||[...readSet].map(id=>[id,1]));readSet=new Set([...rd].filter(x=>x[1]>0).map(x=>x[0]));
+/* Ρυθμίσεις εμφάνισης που συγχρονίζονται. */
+let prefsAt=ls.get('prefsAt',0);
+function prefChanged(){prefsAt=Date.now();ls.set('prefsAt',prefsAt);syncSoon()}
+let paper=ls.get('paper',false);if(paper)document.body.classList.add('paper');
+const narrow=()=>matchMedia('(max-width:1000px)').matches||document.body.classList.contains('paper');
+let cats=Object.assign({g:{},mv:{}},ls.get('cats',{}));
+/* Κατηγορίες: οι βασικές (G) + όσες φτιάχνει ο χρήστης. Αλλαγές ονομάτων, διαγραφές και μετακινήσεις sites
+   κρατιούνται εδώ και συγχρονίζονται μαζί με τη λίστα Read Later. */
+function groups(){const out=[];
+  for(const[k,n]of Object.entries(G)){const c=cats.g[k];if(!c?.del)out.push([k,c?.n||n])}
+  for(const[k,c]of Object.entries(cats.g).sort((a,b)=>a[1].c-b[1].c))if(!(k in G)&&!c.del)out.push([k,c.n]);
+  const ord=cats.order?.list||[],pos=k=>{const j=ord.indexOf(k);return j<0?1e6:j};
+  return out.map((g,j)=>[g,j]).sort((a,b)=>pos(a[0][0])-pos(b[0][0])||a[1]-b[1]).map(x=>x[0])}
+let GL=new Map(groups());
+const gName=k=>k==='_none'?'Χωρίς κατηγορία':GL.get(k)||k;
+const gOf=s=>{if(!s)return'';const m=cats.mv[s.id];if(m&&GL.has(m.g))return m.g;return GL.has(s.group)?s.group:'_none'};
+function saveCats(){ls.set('cats',cats);GL=new Map(groups());syncSoon()}
+let S=[],SM={},items=[],IM=new Map(),cur=location.hash.slice(1)||'all',sel=null,updated=0;
+const content={};
+const sname=i=>SM[i.s]?.name||i.sn||'';
+const isFav=id=>!!favs[id]?.on;
+
+/* Άρθρα παλαιότερα από 48 ώρες μετράνε αυτόματα ως διαβασμένα (εκτός αν τα ξανάκανες αδιάβαστα).
+   Δεν μπαίνουν στον συγχρονισμό· κάθε συσκευή τα βγάζει μόνη της από την ημερομηνία. */
+function autoOld(){const lim=Date.now()-48*36e5;for(const i of items)if(!isShow(i)&&i.d&&i.d<lim&&!(rd.get(i.id)<0))readSet.add(i.id)}
+async function loadData(user=true){
+  const prevUpd=updated;
+  $('#status').textContent='Φόρτωση…';
+  try{
+    const r=await fetch('feeds.json',{cache:'no-cache'});const j=await r.json();
+    S=j.sources.filter(s=>!hidden.has(s.id));GEN=j.genres||{};TODAY=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);SM=Object.fromEntries(S.map(s=>[s.id,s]));items=j.items.filter(i=>SM[i.s]);updated=j.updated;
+    IM=new Map(items.map(i=>[i.id,i]));for(const o of saved.values())if(!IM.has(o.id))IM.set(o.id,o);for(const k in content)delete content[k];
+    autoOld();
+    $('#status').textContent=(navigator.onLine?'Ενημέρωση ':'Εκτός σύνδεσης · ')+when(updated);
+    if(navigator.onLine){setTimeout(saveOffline,1500);if(ghTok)sync().catch(()=>{})}
+  }catch(e){$('#status').textContent='Εκτός σύνδεσης';}
+  // Οι αυτόματες ενημερώσεις δεν αλλάζουν τη λίστα που βλέπεις· το ↻ παίρνει μια τελεία όταν υπάρχουν νέα άρθρα.
+  if(!user&&frozen()){renderSide();renderList(true);if(updated!==prevUpd)$('#refresh').classList.add('new');return}
+  $('#refresh').classList.remove('new');
+  renderAll();
+}
+const frozen=()=>!!document.querySelector('#items [data-i]');
+/* Κατεβάζει τα κείμενα όλων των άρθρων, ώστε να διαβάζονται και χωρίς σύνδεση
+   (τα κρατά ο service worker). Οι φωτογραφίες χρειάζονται σύνδεση. */
+let offlineRun=0;
+async function saveOffline(){
+  const run=++offlineRun,ids=[...new Set(items.map(i=>i.s))];let done=0;
+  const q=[...ids];
+  await Promise.all(Array.from({length:4},async()=>{while(q.length&&run===offlineRun){const sid=q.shift();
+    try{const r=await fetch('content/'+sid+'.json',{cache:'no-cache'});if(r.ok){const j=await r.json();content[sid]=Promise.resolve(j)}}catch{}
+    done++;}}));
+  if(run===offlineRun&&done===ids.length)$('#status').textContent='Ενημέρωση '+when(updated)+' · ✓ διαθέσιμα και offline';
+}
+addEventListener('online',()=>loadData(false));
+addEventListener('offline',()=>{$('#status').textContent='Εκτός σύνδεσης · '+when(updated)});
+const when=d=>{const m=(Date.now()-d)/6e4;if(m<1)return'μόλις τώρα';if(m<60)return'πριν '+(m|0)+' λεπτά';if(m<1440)return'πριν '+(m/60|0)+' ώρ.';return new Date(d).toLocaleString('el-GR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+const fmt=d=>{if(!d)return'';const m=(Date.now()-d)/6e4;if(m<60)return Math.max(1,m|0)+'′';if(m<1440)return(m/60|0)+' ώρ.';return new Date(d).toLocaleDateString('el-GR',{day:'numeric',month:'short'})};
+const unreadOf=f=>items.filter(i=>f(i)&&!readSet.has(i.id)).length;
+
+function renderSide(){
+  GL=new Map(groups());
+  const top=`<button class="src${cur==='saved'?' on':''}" data-s="saved"><span class="dot" style="background:#f5c04a"></span><span class="n">★ Read Later</span><span class="c">${saved.size||''}</span></button><button class="src${cur==='all'?' on':''}" data-s="all"><span class="dot"></span><span class="n">Όλα τα άρθρα</span><span class="c">${unreadOf(i=>!isShow(i))||''}</span></button>`;
+  const sb=(k,n,c)=>`<button class="src${cur===k?' on':''}" data-s="${esc(k)}"><span class="dot"></span><span class="n">${esc(n)}</span><span class="c">${c||''}</span></button>`;
+  const shv=g=>g==='shows'?`<div class="grp${closed.has(g)?' closed':''}"><h2 data-tog="shows"><span>${esc(gName(g))}</span><span>${closed.has(g)?'+':'−'}</span></h2>${Object.entries(SV).map(([k,n])=>sb(k,n,showsOf(k).length)).join('')}${Object.entries(GEN).sort((a,b)=>b[1]-a[1]).filter(([n])=>!/^(Παιδικό|Εφηβικό)/.test(n)).map(([n])=>sb('e-'+n,n,showsOf('e-'+n).length)).join('')}</div>`:null;
+  $('#srcs').innerHTML=top+[...GL.keys(),'_none'].map(g=>{
+    if(g==='shows')return S.some(s=>s.id==='shows')?shv(g):'';
+    const ss=S.filter(s=>gOf(s)===g);if(!ss.length&&(g in G||g==='_none'))return'';const t=gName(g);
+    if(!ss.length)return `<div class="grp"><h2><span>${esc(t)}</span><span></span></h2><p class="gempty">Κενή. Άνοιξε ένα site, πάτα το ⋯ και διάλεξε αυτή την κατηγορία.</p></div>`;
+    const all=ss.some(s=>s.ok!==null)?`<button class="src${cur==='g-'+g?' on':''}" data-s="g-${esc(g)}"><span class="dot"></span><span class="n">Όλα: ${esc(t)}</span><span class="c">${unreadOf(i=>gOf(SM[i.s])===g)||''}</span></button>`:'';
+    return `<div class="grp${closed.has(g)?' closed':''}"><h2 data-tog="${esc(g)}"><span>${esc(t)}</span><span>${closed.has(g)?'+':'−'}</span></h2>${all}`+
+      ss.map(s=>s.ok===null?`<a class="src" href="${esc(s.url)}" target="_blank" rel="noopener"><span class="dot"></span><span class="n">${esc(s.name)} ↗</span></a>`
+      :`<button class="src ${s.ok?'ok':'bad'}${cur===s.id?' on':''}" data-s="${s.id}"><span class="dot"></span><span class="n">${esc(s.name)}</span><span class="c">${unreadOf(i=>i.s===s.id)||''}</span></button>`).join('')+'</div>'}).join('');
+}
+function showsOf(v){let it=items.filter(isShow);const h=i=>i.sh||{};
+  if(v==='now')it=it.filter(i=>(!h(i).st||h(i).st<=TODAY)&&(!h(i).en||h(i).en>=TODAY)).sort((a,b)=>(h(b).st||'').localeCompare(h(a).st||'')||b.d-a.d);
+  else if(v==='soon')it=it.filter(i=>h(i).st>TODAY).sort((a,b)=>h(a).st.localeCompare(h(b).st));
+  else if(v==='last'){const lim=addDays(TODAY,7);it=it.filter(i=>h(i).en&&h(i).en<=lim&&(!h(i).st||h(i).st<=TODAY)).sort((a,b)=>h(a).en.localeCompare(h(b).en))}
+  else{if(v==='kids')it=it.filter(i=>(h(i).ge||[]).some(g=>/Παιδικό|Εφηβικό/.test(g)));else if(v.startsWith('e-'))it=it.filter(i=>(h(i).ge||[]).includes(v.slice(2)));
+    it=it.filter(i=>!h(i).en||h(i).en>=TODAY).sort((a,b)=>((h(a).st||'')>TODAY)-((h(b).st||'')>TODAY)||(h(b).st||'').localeCompare(h(a).st||''))}
+  return it}
+function visible(every){
+  if(cur==='saved'){let it=[...saved.values()].sort((a,b)=>b.at-a.at).map(o=>IM.get(o.id)||o);const q=$('#q').value.trim().toLowerCase();if(q)it=it.filter(i=>(i.t+' '+i.x).toLowerCase().includes(q));return it}
+  let it=showView(cur)?showsOf(cur):cur==='shows'?showsOf('now'):cur==='favs'?items.filter(i=>isFav(i.s)):cur==='all'?items.filter(i=>!isShow(i)):cur.startsWith('g-')?items.filter(i=>gOf(SM[i.s])===cur.slice(2)):items.filter(i=>i.s===cur);
+  const q=$('#q').value.trim().toLowerCase();
+  if(q)it=it.filter(i=>(i.t+' '+i.x).toLowerCase().includes(q));
+  if(every)return it;
+  if($('#unread').checked&&!showView(cur))it=it.filter(i=>!readSet.has(i.id)||i===sel);
+  return it.slice(0,500);
+}
+function renderList(auto){
+  if(auto&&frozen()){for(const el of document.querySelectorAll('#items [data-i]'))el.classList.toggle('read',readSet.has(el.dataset.i));
+    if(!undoT){$('#markall').textContent='✓';$('#markall').hidden=!visible(true).some(i=>!readSet.has(i.id))}return}
+  const s=SM[cur];
+  $('#rmsrc').hidden=!(SM[cur]&&SM[cur].ok!==null);$('#favsrc').hidden=$('#rmsrc').hidden;if(SM[cur])$('#favsrc').textContent=isFav(cur)?'♥':'♡';
+  {const q=$('#q').value.trim();$('#qchip').hidden=!q;$('#qchip').textContent='Αναζήτηση: «'+q+'»  ✕'}
+  $('#title').textContent=cur in SV?SV[cur]:cur.startsWith('e-')?cur.slice(2):cur==='saved'?'Read Later':cur==='favs'?'Αγαπημένα':cur==='all'?'Όλα τα άρθρα':cur.startsWith('g-')?gName(cur.slice(2)):s?.name||'Όλα τα άρθρα';
+  const it=visible();
+  if(!undoT){$('#markall').textContent='✓';$('#markall').title='Mark all as read';$('#markall').hidden=showView(cur)||!visible(true).some(i=>!readSet.has(i.id))}
+  $('#items').classList.toggle('np-on',paper&&it.length>0);
+  if(paper&&it.length&&!showView(cur)){listObs.disconnect();renderPaper(it);observeList();return}
+  $('#items').innerHTML=it.length?it.map(i=>`<button class="it${readSet.has(i.id)&&!isShow(i)?' read':''}${sel===i?' sel':''}" data-i="${esc(i.id)}"><span><div class="m">${isShow(i)?`<b>${esc(i.sh?.th||'Παράσταση')}</b><b class="dt">${esc(drange(i.sh||{}))}</b>`:`<b>${esc(sname(i))}</b><span>${fmt(i.d)}</span>`}${saved.has(i.id)?'<span class="star">★</span>':''}</div><h3>${esc(i.t)}</h3>${i.x?`<p>${esc(i.x)}</p>`:''}</span>${okUrl(i.img)?`<img src="${esc(i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</button>`).join('')
+    :`<div class="empty">${cur==='favs'&&!Object.values(favs).some(f=>f.on)?'Δεν έχεις αγαπημένα sites ακόμα. Άνοιξε ένα site από το μενού και πάτα την καρδιά ♡ πάνω δεξιά.':cur==='saved'?'Η λίστα Read Later είναι άδεια. Μέσα σε ένα άρθρο ή μια παράσταση πάτα το ☆.':showView(cur)?'Καμία παράσταση εδώ αυτή τη στιγμή.':s&&s.ok===false?`Δεν βρέθηκε ροή RSS για αυτό το site. <a href="${esc(s.url)}" target="_blank" rel="noopener">Άνοιγμα στο site ↗</a>`:'Κανένα άρθρο.'}</div>`;
+  observeList();
+}
+// Ένα άρθρο μετράει ως διαβασμένο όταν περάσει κάτω από τη σταθερή πάνω μπάρα.
+const obsCb=es=>{for(const e of es){if(!e.isIntersecting&&e.rootBounds&&e.boundingClientRect.bottom<=e.rootBounds.top+1)markRead(e.target.dataset.i)}};
+let listObs=new IntersectionObserver(obsCb,{root:$('#list')});
+function observeList(){listObs.disconnect();listObs=new IntersectionObserver(obsCb,{root:$('#list'),rootMargin:`-${Math.round($('#bar').getBoundingClientRect().bottom-$('#list').getBoundingClientRect().top)}px 0px 0px 0px`});for(const el of document.querySelectorAll('#items .it,#items .pc'))listObs.observe(el)}
+/* Πρωτοσέλιδο: η ίδια λίστα άρθρων στημένη σαν πρώτη σελίδα εφημερίδας. */
+const DAYS=new Intl.DateTimeFormat('el-GR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+let paperImp=null;
+function pcard(i,cls='',ex=false){const cv=paperImp?.get(i.id)?.cov||1;const h=cls.includes('lead')?'h2':'h3';
+  if(isShow(i))return `<button class="pc ${cls}" data-i="${esc(i.id)}">${okUrl(i.img)?`<img src="${esc(i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div class="m">${esc(i.sh?.th||'')}<span>${i.sh?.th?' · ':''}${esc(drange(i.sh||{}))}</span></div><${h}>${esc(i.t)}</${h}></button>`;
+  return `<button class="pc ${cls}${readSet.has(i.id)?' read':''}" data-i="${esc(i.id)}">${cls.includes('noimg')||!okUrl(i.img)?'':`<img src="${esc(i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`}<div class="m">${esc(sname(i))}<span> · ${fmt(i.d)}${cv>1?` · σε ${cv} sites`:''}</span>${saved.has(i.id)?' ★':''}</div><${h}>${esc(i.t)}</${h}>${ex&&i.x?`<p>${esc(i.x)}</p>`:''}</button>`}
+/* Σημαντικότητα: ένα θέμα που το γράφουν πολλά sites, που είναι ψηλά στη σελίδα του site και είναι πρόσφατο, ανεβαίνει.
+   Τα άρθρα για το ίδιο θέμα ομαδοποιούνται από τις κοινές λέξεις των τίτλων. */
+let impCache={key:'',map:null};
+function scoreItems(){
+  const key=updated+':'+items.length;if(impCache.key===key)return impCache.map;
+  const now=Math.max(Date.now(),...items.map(i=>i.d||0)),map=new Map();
+  for(const i of items){const cov=i.v||1,age=Math.max(0,(now-(i.d||0))/36e5);
+    const s=(1+1.2*(cov-1))*Math.pow(.5,age/10)*(.4+.6/(1+(i.r??5)/4))*(okUrl(i.img)?1.15:1);map.set(i.id,{s,c:i.k||i.id,cov})}
+  impCache={key,map};return map}
+let rankMode=ls.get('rank','imp');
+function renderPaper(it){
+  const imp=rankMode==='imp'?scoreItems():null;
+  if(imp)it=[...it].sort((a,b)=>(imp.get(b.id)?.s||0)-(imp.get(a.id)?.s||0));
+  const usedC=new Set(),cl=i=>imp?.get(i.id)?.c||i.id;
+  const used=new Set(),take=(arr,n,f=()=>true)=>{const o=[];for(const i of arr){if(o.length>=n)break;if(!used.has(i.id)&&!usedC.has(cl(i))&&f(i)){o.push(i);used.add(i.id);usedC.add(cl(i))}}return o};
+  paperImp=imp;
+  const title=$('#title').textContent;
+  // Στο πρωτοσέλιδο τα blogs έχουν δική τους ενότητα, όχι θέση στα κύρια θέματα.
+  const nb=i=>!isShow(i);
+  const lead=take(it.filter(nb).slice(0,imp?3:20),1,i=>okUrl(i.img))[0]||take(it,1,nb)[0];
+  const side=take(it,4,nb);
+  let body='';
+  const sec=(name,arr,g)=>{if(!arr.length)return'';const f=arr.findIndex(i=>okUrl(i.img));const fi=f<0?null:arr.splice(f,1)[0];
+    const head=fi?`<div class="np-top np-st">${pcard(fi,'feat',true)}<div class="np-side">${arr.splice(0,3).map(i=>pcard(i,'noimg',true)).join('')}</div></div>`:'';
+    const n=g?it.filter(i=>gOf(SM[i.s])===g).length:0;
+    return `${name?`<h3 class="np-sec"><span>${esc(name)}</span>${g?`<button class="np-more" data-s="g-${esc(g)}">Όλα τα άρθρα (${n}) ›</button>`:''}</h3>`:''}${head}${arr.length?`<div class="np-grid">${arr.map(i=>pcard(i)).join('')}</div>`:''}`};
+  if(cur==='all'||cur==='favs'){
+    for(const[g]of[...GL,['_none']]){if(g==='shows')continue;const arr=take(it,10,i=>gOf(SM[i.s])===g);body+=sec(gName(g),arr,g)}
+    const now=showsOf('now').filter(i=>!used.has(i.id)).slice(0,8);if(now.length)body+=`<h3 class="np-sec"><span>Παίζουν τώρα</span><button class="np-more" data-s="now">Όλες (${showsOf('now').length}) ›</button></h3><div class="np-grid">${now.map(i=>pcard(i)).join('')}</div>`;
+  }else body=sec('',take(it,80));
+  $('#items').innerHTML=`<div class="np"><header class="np-mast"><div class="np-date">${esc(DAYS.format(new Date()))}</div><h1>TheatroLand σήμερα</h1><div class="np-date"><b>${esc(title)}</b> · ${it.length} άρθρα${updated?' · ενημέρωση '+esc(when(updated)):''}</div></header>
+    <section class="np-top">${lead?pcard(lead,'lead',true):''}<div class="np-side">${side.map(i=>pcard(i,'noimg',true)).join('')}</div></section>${body}</div>`;
+}
+$('#paperbtn').addEventListener('click',()=>{paper=!paper;ls.set('paper',paper);prefChanged();document.body.classList.toggle('paper',paper);$('#paperbtn').classList.toggle('on',paper);if(!paper&&!sel)welcome();closeReader();renderList();$('#list').scrollTop=0});
+$('#paperbtn').classList.toggle('on',paper);
+function renderAll(){renderSide();renderList();if(!sel)welcome()}
+function welcome(){if(narrow())return;$('#art').innerHTML=`<div class="empty"><div class="big">${showsOf('now').length}</div><h2>παραστάσεις παίζουν τώρα</h2><p>${showsOf('soon').length} έρχονται σύντομα και ${items.filter(i=>!isShow(i)).length} άρθρα από το TheatroLand. Ανανεώνονται αυτόματα κάθε 30 λεπτά. Διάλεξε ένα από τη λίστα.</p><p style="font-size:14px">Στο πληκτρολόγιο: <b>j</b>/<b>k</b> επόμενο/προηγούμενο άρθρο.</p></div>`}
+
+async function getContent(sid){
+  if(!content[sid])content[sid]=fetch('content/'+sid+'.json').then(r=>r.json()).catch(()=>({}));
+  return content[sid];
+}
+function sanitize(html){
+  const frag=DOMPurify.sanitize(html,{RETURN_DOM_FRAGMENT:true,FORBID_TAGS:['style','form','input','button','textarea','select','iframe','object','embed','video','audio','source','svg','math'],FORBID_ATTR:['style','color','bgcolor','width','height','class','id','srcset','sizes']});
+  for(const a of frag.querySelectorAll('a')){if(okUrl(a.href)){a.target='_blank';a.rel='noopener'}else a.removeAttribute('href')}
+  for(const im of frag.querySelectorAll('img')){const u=im.getAttribute('data-src')||im.getAttribute('src');if(!okUrl(u)||/pixel|stats\.wordpress|feedburner/i.test(u)){im.remove();continue}im.src=u;im.loading='lazy';im.referrerPolicy='no-referrer';im.setAttribute('onerror','this.remove()')}
+  return frag;
+}
+function markRead(id){if(readSet.has(id)||isShow(IM.get(id)))return;readSet.add(id);rd.set(id,Date.now());saveRead();
+  // Ίδιο θέμα σε άλλα sites (με το άνοιγμα ή με το scroll): σημειώνονται κι αυτά ως διαβασμένα.
+  const k=IM.get(id)?.k;if(k)for(const o of items)if(o.k===k&&!readSet.has(o.id))markRead(o.id);for(const el of document.querySelectorAll(`#items [data-i="${CSS.escape(id)}"]`))el.classList.add('read')}
+let saveT,sideT;function saveRead(){clearTimeout(saveT);saveT=setTimeout(()=>{if(rd.size>5000)rd=new Map([...rd].sort((a,b)=>Math.abs(a[1])-Math.abs(b[1])).slice(-5000));ls.set('rd',[...rd]);syncSoon(8000)},400);clearTimeout(sideT);sideT=setTimeout(renderSide,600)}
+function setCurrent(i){
+  if(sel===i)return;sel=i;markRead(i.id);
+  for(const el of document.querySelectorAll('.it.sel'))el.classList.remove('sel');
+  const el=document.querySelector(`.it[data-i="${CSS.escape(i.id)}"]`);if(el){el.classList.add('sel');if(!narrow())el.scrollIntoView({block:'nearest'})}
+}
+function articleEl(i){
+  const sec=document.createElement('article');sec.className='post';sec.dataset.i=i.id;
+  const h=i.sh;const row=(k,v,raw)=>v?`<div><dt>${k}</dt><dd>${raw?v:esc(v)}</dd></div>`:'';
+  const info=h?`<dl class="shinfo">${row('Θέατρο',[h.th,(h.ar||[]).join(', ')].filter(Boolean).join(' · '))}${row('Πότε',[drange(h),h.when].filter(Boolean).join(' · '))}${row('Διάρκεια',h.dur)}${row('Είδος',(h.ge||[]).join(', ')+(h.tour?' · Καλοκαιρινή περιοδεία':''))}${row('Κείμενο',h.wr)}${row('Σκηνοθεσία',h.dir)}</dl>`:'';
+  sec.innerHTML=`<div class="m"><b>${h?'Παράσταση':esc(sname(i))}</b>${h?(h.st>TODAY?'<span class="shbadge">Έρχεται</span>':h.en&&h.en<=addDays(TODAY,7)?'<span class="shbadge">Τελευταίες</span>':''):' · '+(i.d?esc(new Date(i.d).toLocaleString('el-GR',{dateStyle:'long',timeStyle:'short'})):'')}</div><h1>${esc(i.t)}</h1>${okUrl(i.img)?`<img class="hero" src="${esc(i.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div class="acts"><button class="btn save${saved.has(i.id)?' on':''}" data-save="${esc(i.id)}" aria-label="Read Later">${saved.has(i.id)?'★':'☆'}</button><button class="btn share" data-share="${esc(i.id)}">Κοινοποίηση</button><button class="btn ico aa" data-aa="1" aria-label="Γραμματοσειρά" title="Γραμματοσειρά">Aa</button>${h?.tix?`<a class="btn pri" href="${esc(h.tix)}" target="_blank" rel="noopener">Εισιτήρια ↗</a>`:''}${i.play&&okUrl(i.l)?`<a class="btn pri" href="${esc(i.l)}" target="_blank" rel="noopener">Παίξε στο site ↗</a>`:''}</div>${info}<div class="body"><p style="color:var(--mute)">Φόρτωση…</p></div>${h?.cr?`<div class="credits"><h2>Συντελεστές</h2>${esc(h.cr)}</div>`:''}${okUrl(i.l)?`<div class="endacts"><a class="btn pri" href="${esc(i.l)}" target="_blank" rel="noopener">Άνοιγμα στο site ↗</a></div>`:''}`;
+  (saved.get(i.id)?.html?Promise.resolve({[i.id]:saved.get(i.id)}):getContent(i.s)).then(m=>{
+    const c=m[i.id];const b=sec.querySelector('.body');
+    b.replaceChildren(c?.html?sanitize(c.html):document.createTextNode(i.x||''));
+    const hero=sec.querySelector('.hero');if(hero&&b.querySelector('img'))hero.remove();
+    if(!c?.full&&okUrl(i.l)){const p=document.createElement('p');p.style.color='var(--mute)';p.style.fontSize='15px';p.append(i.play?'Αυτό το παιχνίδι παίζεται στο site: πάτα «Παίξε στο site».':'Αυτή είναι η περίληψη· ολόκληρο το άρθρο είναι στο site.');b.append(p)}
+  });
+  return sec;
+}
+/* Μετάβαση στο επόμενο άρθρο: στο τέλος κάθε άρθρου υπάρχει κάρτα «Επόμενο».
+   Συνεχίζοντας το scroll ως το τέλος της κάρτας, το άρθρο φεύγει προς τα πάνω και μπαίνει το επόμενο. */
+let chain=[],chainList=[],busy=false,scrolled=false;
+let navMode=ls.get('nav','h');
+/* Γύρισμα σελίδας (σαν βιβλίο): η δεξιά άκρη του τρέχοντος άρθρου διπλώνει προς τα αριστερά ακολουθώντας το δάχτυλο·
+   η γραμμή του διπλώματος είναι στη μέση ανάμεσα στο δάχτυλο και τη δεξιά άκρη, η πίσω πλευρά της σελίδας φαίνεται ως «πτερύγιο»
+   και από κάτω αποκαλύπτεται το επόμενο άρθρο. Για το προηγούμενο, η σελίδα του «ξεδιπλώνει» πάνω από το τρέχον. */
+function rbarH(){const b=$('#rbar');return b&&getComputedStyle(b).display!=='none'?b.offsetHeight:0}
+function flipStart(dir,n,cyHint){
+  const rd=$('#read'),art=$('#art'),r=rd.getBoundingClientRect(),cs=getComputedStyle(rd),bh=rbarH();
+  const box={left:r.left+'px',top:r.top+bh+'px',width:r.width+'px',height:r.height-bh+'px'};
+  const f=document.createElement('div');f.id='flip';Object.assign(f.style,box);
+  const inner=document.createElement('div');inner.className='flipart';inner.append(articleEl(n));f.append(inner);
+  const c=document.createElement('div');c.id='curl';Object.assign(c.style,box);c.innerHTML='<div class="cshade"></div><div class="flap"></div>';
+  const st={rd,art,f,c,dir,n,W:r.width,H:r.height-bh,L:r.left,T:r.top+bh,cy:(cyHint??1)>.5?r.height-bh:0,p:0,pos:rd.style.position,z:rd.style.zIndex};
+  if(cs.position==='static'){rd.style.position='relative';rd.style.zIndex='1'}
+  const z=+getComputedStyle(rd).zIndex||1;
+  if(dir>0){f.style.zIndex=z-1;rd.classList.add('flipping')}else{f.style.zIndex=z+1;f.classList.add('front')}
+  c.style.zIndex=z+2;
+  document.body.append(f,c);curlSet(st,0);return st}
+/* Γεωμετρία: η γωνία της σελίδας C (κάτω ή πάνω δεξιά, ανάλογα με το πού ακούμπησε το δάχτυλο) μεταφέρεται στο σημείο F.
+   Η γραμμή διπλώματος είναι η μεσοκάθετος του CF· ό,τι είναι από τη μεριά του C διπλώνει (ανάκλαση πάνω στη γραμμή). */
+function clipHalf(poly,M,u,keepNeg){const out=[],sd=P=>((P[0]-M[0])*u[0]+(P[1]-M[1])*u[1])*(keepNeg?-1:1);
+  for(let i=0;i<poly.length;i++){const A=poly[i],B=poly[(i+1)%poly.length],da=sd(A),db=sd(B);
+    if(da>=0)out.push(A);if((da>=0)!==(db>=0)){const k=da/(da-db);out.push([A[0]+(B[0]-A[0])*k,A[1]+(B[1]-A[1])*k])}}
+  return out}
+const polyCss=(pts,ox=0,oy=0)=>pts.length<3?'polygon(0 0,0 0,0 0)':`polygon(${pts.map(p=>`${(p[0]+ox).toFixed(1)}px ${(p[1]+oy).toFixed(1)}px`).join(',')})`;
+function gradAt(W,H,v,stops){ // linear-gradient κατά τη διεύθυνση v, με stops σε σημεία της οθόνης
+  const ang=Math.atan2(v[0],-v[1]),Lg=Math.abs(W*Math.sin(ang))+Math.abs(H*Math.cos(ang)),cx=W/2,cy=H/2;
+  const pos=P=>(((P[0]-cx)*v[0]+(P[1]-cy)*v[1])/Lg+.5)*100;
+  return `linear-gradient(${(ang*180/Math.PI).toFixed(1)}deg,${stops.map(([c,P])=>`${c} ${pos(P).toFixed(2)}%`).join(',')})`}
+function curlSet(st,p,dy=0){p=Math.max(0,Math.min(1,p));st.p=p;
+  const W=st.W,H=st.H,q=st.dir>0?p:1-p,Cy=st.cy,sg=Cy>0?-1:1;
+  const C=[W,Cy],F=[W-2*W*q,Math.max(-H*.4,Math.min(H*1.4,Cy+sg*H*.14*Math.sin(Math.PI*q)+(st.dir>0?dy*.5:0)))];
+  const dX=C[0]-F[0],dY=C[1]-F[1],len=Math.hypot(dX,dY);
+  const fl=st.c.querySelector('.flap'),sh=st.c.querySelector('.cshade'),front=st.dir>0?st.art:st.f;
+  if(len<1){front.style.clipPath='';fl.style.clipPath=sh.style.clipPath='polygon(0 0,0 0,0 0)';return}
+  const u=[dX/len,dY/len],M=[(C[0]+F[0])/2,(C[1]+F[1])/2],rect=[[0,0],[W,0],[W,H],[0,H]];
+  const keep=clipHalf(rect,M,u,true),cut=clipHalf(rect,M,u,false);
+  const refl=cut.map(P=>{const d=(P[0]-M[0])*u[0]+(P[1]-M[1])*u[1];return[P[0]-2*d*u[0],P[1]-2*d*u[1]]});
+  // τρέχουσα σελίδα: μόνο ό,τι δεν έχει διπλώσει (σε συντεταγμένες του στοιχείου)
+  if(st.dir>0){const a=st.art.getBoundingClientRect(),ox=st.L-a.left,oy=st.T-a.top;
+    const big=keep.map(P=>[P[0],P[1]<=0.5?P[1]-1e4:P[1]>=H-.5?P[1]+1e4:P[1]]);front.style.clipPath=polyCss(big,ox,oy)}
+  else front.style.clipPath=polyCss(keep);
+  const dark=matchMedia('(prefers-color-scheme: dark)').matches,mv=[-u[0],-u[1]];
+  fl.style.clipPath=polyCss(refl);
+  fl.style.background=gradAt(W,H,mv,dark?[['#15171b',M],['#23262c',[M[0]+(F[0]-M[0])*.35,M[1]+(F[1]-M[1])*.35]],['#2d3037',F]]:[['#cdcbc6',M],['#eceae6',[M[0]+(F[0]-M[0])*.35,M[1]+(F[1]-M[1])*.35]],['#fbfaf8',F]]);
+  sh.style.clipPath=polyCss(cut);
+  const sd=Math.min(70,len*.5+6);
+  sh.style.background=gradAt(W,H,u,[['#00000059',M],['#0000',[M[0]+u[0]*sd,M[1]+u[1]*sd]]]);
+}
+async function flipEnd(st,done){
+  const from=st.p,to=done?1:0,ms=reduce.matches?0:Math.max(120,340*Math.abs(to-from)),t0=performance.now();
+  await new Promise(res=>{const tick=now=>{const k=ms?Math.min(1,(now-t0)/ms):1,e=1-Math.pow(1-k,3);curlSet(st,from+(to-from)*e,(st.dy||0)*(1-e));k<1?requestAnimationFrame(tick):res()};requestAnimationFrame(tick)});
+  if(done){sel=null;setCurrent(st.n);render(st.n)}
+  st.f.remove();st.c.remove();st.rd.classList.remove('flipping');st.rd.style.position=st.pos;st.rd.style.zIndex=st.z;
+  st.art.style.transition='none';for(const p of['transform','transformOrigin','filter','clipPath'])st.art.style[p]='';st.art.offsetWidth;st.art.style.transition='';
+  busy=false}
+async function flipTo(n,dir){if(busy)return;busy=true;const st=flipStart(dir,n);await flipEnd(st,true)}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+function nextOf(i){const k=chainList.indexOf(i);return k<0?null:chainList[k+1]||null}
+function prevOf(i){const k=chainList.indexOf(i);return k<1?null:chainList[k-1]}
+function nextCard(n){
+  const d=document.createElement('section');d.className='nextcard';
+  if(!n){d.innerHTML='<div class="nc-end">Τέλος της λίστας</div>';return d}
+  d.innerHTML=`<div class="nc-hint"><span class="nc-arrow">↑</span> Συνέχισε το scroll για το επόμενο</div><button class="nc-box" data-next="${esc(n.id)}">${okUrl(n.img)?`<img src="${esc(n.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span class="nc-src">Επόμενο · ${esc(isShow(n)?n.sh?.th||'Παράσταση':sname(n))}</span><span class="nc-t">${esc(n.t)}</span></button><div class="nc-bar"><i></i></div><div class="nc-trig" data-dir="1"></div>`;
+  return d;
+}
+function prevCard(n){
+  const d=document.createElement('section');d.className='prevcard';
+  d.innerHTML=`<div class="nc-trig" data-dir="-1"></div><div class="nc-bar"><i></i></div><button class="nc-box" data-prev="${esc(n.id)}"><span class="nc-src">Προηγούμενο · ${esc(isShow(n)?n.sh?.th||'Παράσταση':sname(n))}</span><span class="nc-t">${esc(n.t)}</span></button><div class="nc-hint"><span class="nc-arrow down">↓</span> Συνέχισε το scroll προς τα πάνω για το προηγούμενο</div>`;
+  return d;
+}
+const trigObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&scrolled&&!busy){const d=+e.target.dataset.dir;const n=d>0?nextOf(sel):prevOf(sel);if(n)goTo(n,d)}},{root:$('#read'),threshold:1});
+function render(i){
+  if(navMode==='h'){const n=nextOf(i),e=document.createElement('div');e.className='nc-end';e.textContent=n?'Σύρε ← για το επόμενο άρθρο':'Τέλος της λίστας';
+    $('#art').replaceChildren(articleEl(i),e);$('#read').scrollTop=0;scrolled=false;return}
+  const p=prevOf(i),pc=p?prevCard(p):null,card=nextCard(nextOf(i));
+  $('#art').replaceChildren(...(pc?[pc]:[]),articleEl(i),card);
+  for(const t of $('#art').querySelectorAll('.nc-trig'))trigObs.observe(t);
+  /* το προηγούμενο κρύβεται από πάνω: το άρθρο ξεκινά στην κορυφή της οθόνης */
+  const rd=$('#read');rd.scrollTop=0;
+  if(pc){const bar=$('#rbar'),bh=bar&&getComputedStyle(bar).display!=='none'?bar.offsetHeight:0;rd.scrollTop=$('#art article').getBoundingClientRect().top-rd.getBoundingClientRect().top-bh-12}
+  scrolled=false;
+}
+async function goTo(n,dir,side=false){
+  if(navMode==='h')return flipTo(n,dir);
+  if(busy)return;busy=true;
+  const art=$('#art'),W=innerWidth;
+  if(side){ /* οριζόντια μετάβαση: το άρθρο φεύγει στο πλάι και το νέο μπαίνει από την άλλη μεριά */
+    if(!reduce.matches){art.style.transition='transform .22s ease,opacity .22s ease';art.style.transform=`translateX(${dir>0?-W:W}px)`;art.style.opacity='0';await sleep(220)}
+    sel=null;setCurrent(n);scrolled=false;trigObs.disconnect();render(n);
+    if(!reduce.matches){art.style.transition='none';art.style.transform=`translateX(${dir>0?W*.6:-W*.6}px)`;art.offsetWidth;art.style.transition='transform .26s ease,opacity .26s ease';art.style.transform='';art.style.opacity='';await sleep(270)}
+    art.style.transition='';art.style.transform='';art.style.opacity='';
+    busy=false;return;
+  }
+  if(!reduce.matches){art.classList.add(dir>0?'out-up':'out-down');await sleep(260)}
+  sel=null;setCurrent(n);scrolled=false;
+  trigObs.disconnect();render(n);
+  art.classList.remove('out-up','out-down');
+  if(!reduce.matches){art.classList.add(dir>0?'in-up':'in-down');art.offsetWidth;art.classList.remove('in-up','in-down');await sleep(300)}
+  busy=false;
+}
+let rafR=0;
+for(const ev of ['touchmove','wheel','keydown'])$('#read').addEventListener(ev,()=>{scrolled=true},{passive:true});
+document.addEventListener('keydown',()=>{if(document.body.classList.contains('reading'))scrolled=true});
+$('#read').addEventListener('scroll',()=>{if(rafR)return;rafR=requestAnimationFrame(()=>{rafR=0;
+  const r=$('#read').getBoundingClientRect();
+  const nc=document.querySelector('.nextcard .nc-bar i'),pc=document.querySelector('.prevcard .nc-bar i');
+  if(nc){const c=nc.closest('.nextcard').getBoundingClientRect();nc.style.width=Math.min(1,Math.max(0,(r.bottom-c.top)/c.height))*100+'%'}
+  if(pc){const c=pc.closest('.prevcard').getBoundingClientRect(),bar=$('#rbar'),top=r.top+(bar&&getComputedStyle(bar).display!=='none'?bar.offsetHeight:0);pc.style.width=Math.min(1,Math.max(0,1-Math.max(0,top-c.top)/c.height))*100+'%'}
+})},{passive:true});
+function openItem(id,push=true){
+  const i=IM.get(id);if(!i)return;
+  document.body.classList.add('reading');
+  if(push&&narrow()&&history.state?.r!==1)history.pushState({r:1},'');
+  chainList=visible();if(!chainList.includes(i))chainList=[i];
+  chain=[i];sel=null;setCurrent(i);scrolled=false;
+  trigObs.disconnect();render(i);
+  renderSide();
+}
+/* Συγχρονισμός Read Later μέσω ενός secret gist στο GitHub του χρήστη.
+   Κάθε άρθρο έχει χρόνο (at)· οι αφαιρέσεις κρατούνται ως tombstones, ώστε να συγχωνεύονται σωστά από πολλές συσκευές. */
+const GIST_DESC='TheatroLand · Read Later',GIST_FILE='readlater.json';
+let ghTok=ls.get('ghToken',''),gistId=ls.get('gistId',''),syncT=0,syncing=false;
+const ghApi=(path,opt={})=>fetch('https://api.github.com'+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+ghTok,Accept:'application/vnd.github+json','Content-Type':'application/json'}});
+function syncDot(st){for(const d of [$('#syncdot'),$('#syncdot2')]){d.classList.toggle('on',st==='on');d.classList.toggle('err',st==='err')}}
+async function findGist(){
+  if(gistId)return gistId;
+  for(let page=1;page<=5;page++){const r=await ghApi('/gists?per_page=100&page='+page);if(!r.ok)throw new Error('HTTP '+r.status);const a=await r.json();
+    const g=a.find(g=>g.description===GIST_DESC&&g.files?.[GIST_FILE]);if(g){gistId=g.id;ls.set('gistId',gistId);return gistId}if(a.length<100)break}
+  const r=await ghApi('/gists',{method:'POST',body:JSON.stringify({description:GIST_DESC,public:false,files:{[GIST_FILE]:{content:JSON.stringify({items:[],del:{}})}}})});
+  if(!r.ok)throw new Error('HTTP '+r.status);gistId=(await r.json()).id;ls.set('gistId',gistId);return gistId;
+}
+async function sync(){
+  if(!ghTok||syncing||!navigator.onLine)return;syncing=true;
+  try{
+    const id=await findGist();
+    const r=await ghApi('/gists/'+id);if(r.status===404){gistId='';ls.set('gistId','');throw new Error('gist')}if(!r.ok)throw new Error('HTTP '+r.status);
+    const f=(await r.json()).files?.[GIST_FILE];
+    let remote={items:[],del:{}};try{remote=JSON.parse(f?.truncated?await (await fetch(f.raw_url,{cache:'no-store'})).text():f?.content||'{}')}catch{}
+    remote.items=remote.items||[];remote.del=remote.del||{};
+    const before=JSON.stringify(remote);
+    const del={...remote.del};for(const[k,v]of Object.entries(tomb))if(!(del[k]>=v))del[k]=v;
+    const m=new Map();
+    for(const o of [...remote.items,...saved.values()]){const c=m.get(o.id);if(!c||o.at>c.at)m.set(o.id,o)}
+    for(const[k,v]of Object.entries(del)){const c=m.get(k);if(c&&c.at<=v)m.delete(k);else if(c)delete del[k]}
+    const old=Date.now()-60*864e5;for(const k in del)if(del[k]<old)delete del[k];
+    saved=new Map([...m.values()].map(o=>[o.id,o]));tomb=del;
+    ls.set('saved',[...saved.values()]);ls.set('savedDel',tomb);
+    for(const o of saved.values())if(!IM.has(o.id))IM.set(o.id,o);
+    const rf=remote.favs||{};const mf={...rf};for(const[k,v]of Object.entries(favs))if(!mf[k]||v.at>mf[k].at)mf[k]=v;
+    favs=mf;ls.set('favs',favs);
+    const rc=remote.cats||{},mc={g:{...(rc.g||{})},mv:{...(rc.mv||{})}};
+    for(const k of['g','mv'])for(const[id,v]of Object.entries(cats[k]))if(!mc[k][id]||v.at>mc[k][id].at)mc[k][id]=v;
+    mc.order=(cats.order?.at||0)>(rc.order?.at||0)?cats.order:rc.order;if(!mc.order)delete mc.order;
+    cats=mc;ls.set('cats',cats);GL=new Map(groups());
+    // Διαβασμένα: για κάθε άρθρο κρατάμε την πιο πρόσφατη αλλαγή (διαβάστηκε / ξανάγινε αδιάβαστο).
+    const before_rd=readSet.size,mr=new Map(remote.rd||[]);for(const[k,v]of rd){const c=mr.get(k);if(c===undefined||Math.abs(v)>Math.abs(c))mr.set(k,v)}
+    rd=new Map([...mr].sort((a,b)=>Math.abs(a[1])-Math.abs(b[1])).slice(-5000));ls.set('rd',[...rd]);
+    const nrs=new Set([...rd].filter(x=>x[1]>0).map(x=>x[0]));const rdChanged=nrs.size!==before_rd||[...nrs].some(k=>!readSet.has(k));readSet=nrs;autoOld();
+    // Αφαιρεμένα sites: ένωση.
+    const hb=hidden.size;for(const h of remote.hidden||[])hidden.add(h);ls.set('hidden',[...hidden]);const hidChanged=hidden.size!==hb;
+    // Ρυθμίσεις εμφάνισης: κερδίζει η πιο πρόσφατη.
+    let prefs={typo,typoL,paper,rank:rankMode,nav:navMode,closed:[...closed],noside:document.body.classList.contains('noside'),unread:$('#unread').checked,at:prefsAt};
+    const rp=remote.prefs;if(rp&&rp.at>prefsAt){prefs=rp;applyPrefs(rp)}
+    const out={...remote,items:[...saved.values()].sort((a,b)=>b.at-a.at),del,favs,cats,rd:[...rd],hidden:[...hidden],prefs};
+    if(hidChanged)applyHidden();
+    if(JSON.stringify(out)!==before){const w=await ghApi('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{[GIST_FILE]:{content:JSON.stringify(out)}}})});if(!w.ok)throw new Error('HTTP '+w.status)}
+    ls.set('syncInfo',{at:Date.now(),gist:id,cats:GL.size,mv:Object.keys(cats.mv).length,saved:saved.size,err:''});
+    syncDot('on');renderSide();renderList(true);if(SM[cur])$('#favsrc').textContent=isFav(cur)?'♥':'♡';
+    for(const b of document.querySelectorAll('[data-save]')){const on=saved.has(b.dataset.save);b.classList.toggle('on',on);b.textContent=on?'★':'☆'}
+    return true;
+  }catch(e){syncDot('err');ls.set('syncInfo',{...ls.get('syncInfo',{}),err:String(e.message||e),errAt:Date.now()});throw e}finally{syncing=false}
+}
+function applyHidden(){S=S.filter(x=>!hidden.has(x.id));SM=Object.fromEntries(S.map(s=>[s.id,s]));items=items.filter(i=>SM[i.s]);IM=new Map(items.map(i=>[i.id,i]));for(const o of saved.values())if(!IM.has(o.id))IM.set(o.id,o);
+  if(!SM[cur]&&/^s\d+$/.test(cur)){cur='all';history.replaceState(history.state,'','#all')}}
+function applyPrefs(p){prefsAt=p.at;ls.set('prefsAt',prefsAt);
+  if(p.typo)typo=Object.assign(typo,p.typo);if(p.typoL)typoL=Object.assign(typoL,p.typoL);applyTypo();
+  if(typeof p.paper==='boolean'&&p.paper!==paper){paper=p.paper;ls.set('paper',paper);document.body.classList.toggle('paper',paper);$('#paperbtn').classList.toggle('on',paper);if(!paper&&!sel)welcome()}
+  if(p.nav==='h'||p.nav==='v'){navMode=p.nav;ls.set('nav',p.nav)}
+  if(p.rank==='imp'||p.rank==='new'){rankMode=p.rank;ls.set('rank',p.rank)}
+  if(Array.isArray(p.closed)){closed=new Set(p.closed);ls.set('closed',p.closed)}
+  if(typeof p.noside==='boolean'){document.body.classList.toggle('noside',p.noside);ls.set('noside',p.noside)}
+  if(typeof p.unread==='boolean'){$('#unread').checked=p.unread;ls.set('unreadOnly',p.unread)}}
+function syncSoon(ms=1500){clearTimeout(syncT);syncT=setTimeout(()=>sync().catch(()=>{}),ms)}
+$('#tokenlink').href='https://github.com/settings/tokens/new?scopes=gist&description='+encodeURIComponent('TheatroLand Read Later');
+function syncInfo(){const s=ls.get('syncInfo',null);const tm=d=>new Date(d).toLocaleString('el-GR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  $('#syncinfo').textContent=!ghTok||!s?'':(s.at?`Τελευταίος συγχρονισμός: ${tm(s.at)} · αρχείο ${String(s.gist||'').slice(0,7)} · ${s.cats} κατηγορίες, ${s.mv} μετακινήσεις sites, ${s.saved} Read Later.`:'')+(s.err&&s.errAt>(s.at||0)?` Τελευταίο σφάλμα: ${s.err} (${tm(s.errAt)}).`:'');
+  $('#syncnow').hidden=!ghTok}
+$('#syncbtn').addEventListener('click',()=>{document.body.classList.remove('menu');$('#tokin').value='';$('#syncmsg').textContent=ghTok?'Συνδεδεμένο ✓ Όλα συγχρονίζονται.':'';$('#syncout').hidden=!ghTok;syncInfo();$('#syncdlg').showModal()});
+$('#syncnow').addEventListener('click',async()=>{$('#syncmsg').textContent='Συγχρονισμός…';try{await sync();$('#syncmsg').textContent='Συγχρονίστηκε ✓'}catch(e){$('#syncmsg').textContent='Δεν ολοκληρώθηκε ('+(e.message||e)+').'}syncInfo()});
+$('#syncclose').addEventListener('click',()=>$('#syncdlg').close());
+$('#syncout').addEventListener('click',()=>{$('#syncnow').hidden=true;$('#syncinfo').textContent='';ghTok='';gistId='';ls.set('ghToken','');ls.set('gistId','');syncDot('');$('#syncmsg').textContent='Αποσυνδέθηκε. Ό,τι έχεις μένει σε αυτή τη συσκευή.';$('#syncout').hidden=true});
+$('#syncform').addEventListener('submit',async e=>{e.preventDefault();const v=$('#tokin').value.trim();if(!v)return;
+  $('#syncmsg').textContent='Σύνδεση…';const prev=ghTok;ghTok=v;
+  try{const r=await ghApi('/user');if(!r.ok)throw new Error('auth');ls.set('ghToken',ghTok);await sync();$('#syncmsg').textContent='Συνδέθηκε ✓ Όλα συγχρονίστηκαν.';$('#syncout').hidden=false;$('#tokin').value='';setTimeout(()=>$('#syncdlg').close(),1500)}
+  catch(err){ghTok=prev;$('#syncmsg').textContent=err.message==='auth'?'Το κλειδί δεν δούλεψε. Έλεγξε ότι το αντέγραψες ολόκληρο και ότι έχει τσεκαρισμένο το «gist».':'Δεν ολοκληρώθηκε ο συγχρονισμός ('+err.message+'). Δοκίμασε ξανά.'}
+});
+/* Αποθηκευμένα: κρατούνται σε αυτή τη συσκευή μαζί με το κείμενό τους, ακόμα κι όταν φύγουν από τη ροή. */
+async function toggleSave(id){
+  const i=IM.get(id);if(!i)return;
+  if(saved.has(id)){saved.delete(id);tomb[id]=Date.now();ls.set('savedDel',tomb)}
+  else{const c=(await getContent(i.s).catch(()=>({})))[id]||saved.get(id)||{};
+    delete tomb[id];ls.set('savedDel',tomb);
+    saved.set(id,{id:i.id,s:i.s,sn:sname(i),t:i.t,l:i.l,d:i.d,x:i.x,img:i.img,html:c.html||'',full:c.full||0,at:Date.now()})}
+  ls.set('saved',[...saved.values()]);syncSoon();
+  for(const b of document.querySelectorAll(`[data-save="${CSS.escape(id)}"]`)){const on=saved.has(id);b.classList.toggle('on',on);b.textContent=on?'★':'☆'}
+  renderSide();if(cur==='saved')renderList();else{const el=document.querySelector(`.it[data-i="${CSS.escape(id)}"] .m`);if(el){el.querySelector('.star')?.remove();if(saved.has(id))el.insertAdjacentHTML('beforeend','<span class="star">★</span>')}}
+}
+/* Γραμματοσειρά και μέγεθος κειμένου άρθρων (για κάθε συσκευή χωριστά). */
+const FONTS=[['serif','Noto Serif','"Noto Serif",Georgia,serif'],['book','Literata','Literata,Georgia,serif'],['classic','Source Serif','"Source Serif 4","Noto Serif",Georgia,serif'],['sans','Noto Sans','"Noto Sans",system-ui,sans-serif'],['system','Του iPhone','-apple-system,system-ui,"Helvetica Neue",sans-serif']];
+let typo=Object.assign({f:'serif',s:19},ls.get('typo',{})),typoL=Object.assign({f:'serif',s:17},ls.get('typoL',{})),tmode='art';
+const fcss=k=>(FONTS.find(x=>x[0]===k)||FONTS[0])[2];
+function applyTypo(){const r=document.documentElement.style;
+  r.setProperty('--rf',fcss(typo.f));r.setProperty('--rs',typo.s+'px');
+  r.setProperty('--lf',fcss(typoL.f));r.setProperty('--ls',typoL.s+'px');r.setProperty('--lf2',typoL.f==='sans'||typoL.f==='system'?fcss(typoL.f):'inherit');
+  const t=tmode==='list'?typoL:typo;$('#fsval').textContent=t.s+' px';
+  $('#ffprev').style.fontFamily=fcss(t.f);$('#ffprev').style.fontSize=t.s+'px';
+  ls.set('typo',typo);ls.set('typoL',typoL)}
+$('#fflist').innerHTML='<legend style="font-weight:600;margin-bottom:6px">Γραμματοσειρά</legend>'+FONTS.map(([k,n,css])=>`<label style="font-family:${css.replace(/"/g,"'")}"><input type="radio" name="ff" value="${k}"> ${n}</label>`).join('');
+const tcur=()=>tmode==='list'?typoL:typo;
+$('#fflist').addEventListener('change',e=>{tcur().f=e.target.value;applyTypo();prefChanged()});
+$('#fsminus').addEventListener('click',()=>{const t=tcur();t.s=Math.max(tmode==='list'?13:14,t.s-1);applyTypo();prefChanged()});
+$('#fsplus').addEventListener('click',()=>{const t=tcur();t.s=Math.min(tmode==='list'?26:30,t.s+1);applyTypo();prefChanged()});
+function openTypo(mode){tmode=mode==='list'?'list':'art';$('#fonttitle').textContent=tmode==='list'?'Λίστα άρθρων':'Κείμενο άρθρου';
+  for(const r of document.querySelectorAll('#fflist input'))r.checked=r.value===tcur().f;applyTypo();$('#fontdlg').showModal()}
+applyTypo();
+function step(d){const L=chain.length?chainList:visible();const k=L.indexOf(sel);const n=L[k+d];if(!n)return;if(chain.length&&document.body.classList.contains('reading'))goTo(n,d);else openItem(n.id,false)}
+function closeReader(){document.body.classList.remove('reading')}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-next],[data-prev],[data-s],.it[data-i],.pc[data-i],[data-tog],#back,#menu,#scrim,#prev,#next,[data-share],[data-save],[data-aa],#refresh');if(!t)return;
+  if(t.dataset.save){toggleSave(t.dataset.save);return}
+  if(t.dataset.aa){openTypo(t.dataset.aa);return}
+  if(t.dataset.next){const n=IM.get(t.dataset.next);if(n)goTo(n,1)}
+  else if(t.dataset.prev){const n=IM.get(t.dataset.prev);if(n)goTo(n,-1)}
+  else if(t.dataset.tog){const g=t.dataset.tog;closed.has(g)?closed.delete(g):closed.add(g);ls.set('closed',[...closed]);prefChanged();renderSide()}
+  else if(t.dataset.s){cur=t.dataset.s;history.replaceState(history.state,'','#'+cur);document.body.classList.remove('menu');renderSide();renderList();$('#list').scrollTop=0}
+  else if(t.dataset.i)openItem(t.dataset.i);
+  else if(t.id==='back'){history.state?.r===1?history.back():closeReader()}
+  else if(t.id==='menu'){if(matchMedia('(max-width:700px)').matches)document.body.classList.add('menu');else{const n=document.body.classList.toggle('noside');ls.set('noside',n);prefChanged()}}
+  else if(t.id==='scrim')document.body.classList.remove('menu');
+  else if(t.id==='prev')step(-1);else if(t.id==='next')step(1);
+  else if(t.dataset.share){const it=IM.get(t.dataset.share);if(!it)return;const d={title:it.t,url:it.l};if(navigator.share)navigator.share(d).catch(()=>{});else navigator.clipboard?.writeText(it.l).then(()=>{t.textContent='Αντιγράφηκε'})}
+  else if(t.id==='refresh'){document.body.classList.remove('menu');loadData()}
+});
+addEventListener('popstate',()=>closeReader());
+/* Αφαίρεση site: κρύβεται αμέσως εδώ και ανοίγει αίτημα στο GitHub για οριστική αφαίρεση. */
+$('#favsrc').addEventListener('click',()=>{const s=SM[cur];if(!s)return;favs[s.id]={on:!isFav(s.id),at:Date.now()};ls.set('favs',favs);$('#favsrc').textContent=isFav(s.id)?'♥':'♡';renderSide();syncSoon()});
+/* Mark all as read: σημειώνει όλα τα άρθρα της τρέχουσας λίστας· για λίγα δευτερόλεπτα μπορείς να το αναιρέσεις. */
+$('#markall').addEventListener('click',()=>{
+  const b=$('#markall');
+  if(undoT){clearTimeout(undoT);undoT=0;{const now=Date.now();for(const id of undoIds){readSet.delete(id);rd.set(id,-now)}}undoIds=[];saveRead();renderList();return}
+  undoIds=visible(true).filter(i=>!readSet.has(i.id)).map(i=>i.id);if(!undoIds.length)return;
+  {const now=Date.now();for(const id of undoIds){readSet.add(id);rd.set(id,now)}}saveRead();
+  undoT=setTimeout(()=>{undoT=0;undoIds=[];renderList(true)},6000);
+  renderList();b.textContent='↶';b.title='Αναίρεση';b.hidden=false;
+});
+/* Ρυθμίσεις site: κατηγορία και αφαίρεση. */
+$('#rmsrc').addEventListener('click',()=>{const s=SM[cur];if(!s)return;$('#sitename').textContent=s.name;
+  const g=gOf(s);$('#sitegrps').innerHTML='<legend>Κατηγορία</legend>'+[...GL].map(([k,n])=>`<label><input type="radio" name="sg" value="${esc(k)}"${k===g?' checked':''}> ${esc(n)}</label>`).join('');
+  $('#sitedlg').showModal()});
+$('#sitegrps').addEventListener('change',e=>{const s=SM[cur];if(!s)return;cats.mv[s.id]={g:e.target.value,at:Date.now()};saveCats();closed.delete(e.target.value);ls.set('closed',[...closed]);renderSide();renderList()});
+$('#siterm').addEventListener('click',()=>{const s=SM[cur];$('#sitedlg').close();if(!s)return;$('#rmname').textContent='«'+s.name+'»';$('#rmdlg').showModal()});
+/* Settings: όλες οι ρυθμίσεις σε ένα παράθυρο. */
+function renderSet(){for(const b of document.querySelectorAll('.seg [data-view]'))b.classList.toggle('on',(b.dataset.view==='paper')===paper);
+  for(const b of document.querySelectorAll('.seg [data-rank]'))b.classList.toggle('on',b.dataset.rank===rankMode);
+  for(const b of document.querySelectorAll('.seg [data-nav]'))b.classList.toggle('on',b.dataset.nav===navMode);
+  $('#setunread').checked=$('#unread').checked;$('#setside').checked=!document.body.classList.contains('noside')}
+$('#setbtn').addEventListener('click',()=>{document.body.classList.remove('menu');renderSet();$('#setdlg').showModal()});
+$('#setform').addEventListener('click',e=>{const nv=e.target.closest('[data-nav]');if(nv&&nv.dataset.nav!==navMode){navMode=nv.dataset.nav;ls.set('nav',navMode);prefChanged();renderSet();if(sel&&document.body.classList.contains('reading'))render(sel)}const rk=e.target.closest('[data-rank]');if(rk&&rk.dataset.rank!==rankMode){rankMode=rk.dataset.rank;ls.set('rank',rankMode);prefChanged();renderSet();if(paper)renderList()}const v=e.target.closest('[data-view]');if(v&&(v.dataset.view==='paper')!==paper){$('#paperbtn').click();renderSet()}});
+$('#setunread').addEventListener('change',e=>{$('#unread').checked=e.target.checked;$('#unread').dispatchEvent(new Event('change'))});
+$('#setside').addEventListener('change',e=>{document.body.classList.toggle('noside',!e.target.checked);ls.set('noside',!e.target.checked);prefChanged()});
+/* Διαχείριση κατηγοριών. */
+function renderCats(){$('#catlist').innerHTML=[...GL].map(([k,n],j)=>`<div class="catrow"><input value="${esc(n)}" data-ck="${esc(k)}" aria-label="Όνομα κατηγορίας"><button type="button" class="btn" data-cmv="-1" data-k="${esc(k)}" aria-label="Πιο πάνω"${j===0?' disabled':''}>↑</button><button type="button" class="btn" data-cmv="1" data-k="${esc(k)}" aria-label="Πιο κάτω"${j===GL.size-1?' disabled':''}>↓</button><button type="button" class="btn" data-cdel="${esc(k)}" aria-label="Διαγραφή">✕</button></div>`).join('')}
+$('#catsbtn').addEventListener('click',()=>{document.body.classList.remove('menu');GL=new Map(groups());renderCats();$('#catname').value='';$('#catdlg').showModal()});
+$('#catlist').addEventListener('change',e=>{const k=e.target.dataset.ck;if(!k)return;const n=e.target.value.trim();if(!n){e.target.value=gName(k);return}
+  cats.g[k]={...(cats.g[k]||{}),n,at:Date.now(),c:cats.g[k]?.c||0,del:false};saveCats();renderSide();renderList()});
+$('#catlist').addEventListener('click',e=>{const mv=e.target.closest('[data-cmv]');
+  if(mv){const L=[...GL.keys()],j=L.indexOf(mv.dataset.k),n=j+ +mv.dataset.cmv;if(j<0||n<0||n>=L.length)return;[L[j],L[n]]=[L[n],L[j]];
+    cats.order={list:L,at:Date.now()};saveCats();renderCats();renderSide();if(paper)renderList();
+    const nb=document.querySelector(`#catlist [data-cmv="${mv.dataset.cmv}"][data-k="${CSS.escape(mv.dataset.k)}"]`);(nb&&!nb.disabled?nb:document.querySelector(`#catlist [data-k="${CSS.escape(mv.dataset.k)}"]:not([disabled])`))?.focus();return}
+  const b=e.target.closest('[data-cdel]');if(!b)return;const k=b.dataset.cdel;
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Διαγραφή;';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='✕'}},4000);return}
+  cats.g[k]={...(cats.g[k]||{}),n:gName(k),at:Date.now(),del:true};if(cur==='g-'+k){cur='all';history.replaceState(history.state,'','#all')}
+  saveCats();renderCats();renderSide();renderList()});
+function addCat(){const n=$('#catname').value.trim();if(!n)return;const k='c'+Date.now().toString(36);
+  cats.g[k]={n,at:Date.now(),c:Date.now()};saveCats();$('#catname').value='';renderCats();renderSide()}
+$('#catadd').addEventListener('click',addCat);
+$('#catname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addCat()}});
+$('#rmcancel').addEventListener('click',()=>$('#rmdlg').close());
+$('#rmform').addEventListener('submit',e=>{e.preventDefault();const s=SM[cur];$('#rmdlg').close();if(!s)return;
+  hidden.add(s.id);ls.set('hidden',[...hidden]);syncSoon();
+  S=S.filter(x=>x.id!==s.id);delete SM[s.id];items=items.filter(i=>i.s!==s.id);IM=new Map(items.map(i=>[i.id,i]));for(const o of saved.values())if(!IM.has(o.id))IM.set(o.id,o);
+  cur='all';history.replaceState(history.state,'','#all');sel=null;renderAll();
+  const url=`https://github.com/${REPO}/issues/new?title=${encodeURIComponent('Αφαίρεση: '+s.name)}&body=${encodeURIComponent('id: '+s.id+'\nurl: '+s.url+'\n\n(Αίτημα από την εφαρμογή Ειδήσεις)')}`;
+  const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove();
+});
+/* Προσθήκη site: ανοίγει έτοιμο αίτημα στο GitHub, που το προσθέτει αυτόματα. */
+const REPO='dhjs9yf9kv-collab/eidiseis';
+$('#addsrc').addEventListener('click',()=>{document.body.classList.remove('menu');$('#addform').reset();
+  $('#addgrps').innerHTML='<legend>Κατηγορία</legend>'+[...GL].map(([k,n],j)=>`<label><input type="radio" name="grp" value="${esc(k)}"${(cur.startsWith('g-')?cur.slice(2)===k:j===0)?' checked':''}> ${esc(n)}</label>`).join('');
+  $('#adddlg').showModal()});
+$('#addcancel').addEventListener('click',()=>$('#adddlg').close());
+$('#addurl').addEventListener('blur',e=>{const v=e.target.value.trim();if(v&&!/^https?:\/\//i.test(v))e.target.value='https://'+v});
+$('#addform').addEventListener('submit',e=>{e.preventDefault();
+  let u=$('#addurl').value.trim();if(!/^https?:\/\//i.test(u))u='https://'+u;
+  const g=new FormData(e.target).get('grp');
+  const url=`https://github.com/${REPO}/issues/new?title=${encodeURIComponent('Προσθήκη: '+u)}&body=${encodeURIComponent('url: '+u+'\ngroup: '+g+'\ngroupname: '+gName(g)+'\n\n(Αίτημα από την εφαρμογή Ειδήσεις)')}`;
+  $('#adddlg').close();
+  const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove();
+});
+$('#q').addEventListener('input',()=>{renderList();$('#list').scrollTop=0});$('#qchip').addEventListener('click',()=>{$('#q').value='';renderList()});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.target.blur();document.body.classList.remove('menu')}});$('#unread').checked=ls.get('unreadOnly',false);$('#unread').addEventListener('change',()=>{ls.set('unreadOnly',$('#unread').checked);prefChanged();renderList()});
+document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='j')step(1);else if(e.key==='k')step(-1);else if(e.key==='Escape')closeReader()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;navigator.serviceWorker?.getRegistration().then(r=>r?.update()).catch(()=>{});if(Date.now()-updated>20*60e3)loadData(false);else if(ghTok)sync().catch(()=>{})});
+/* Σύρσιμο: από την αριστερή άκρη = πίσω στη λίστα. Με «Σύρσιμο ↔» στα Settings: αριστερά = επόμενο, δεξιά = προηγούμενο, με γύρισμα σελίδας. */
+{
+  let x0=0,y0=0,dx=0,t0=0,lock=null,edge=false,st=null;
+  const rd=$('#read');
+  rd.addEventListener('touchstart',e=>{if(busy||e.touches.length>1){lock='x';return}
+    const t=e.touches[0];x0=t.clientX;y0=t.clientY;dx=0;t0=Date.now();lock=null;st=null;
+    edge=x0<24;
+    if(e.target.closest('pre,table,.scroll'))lock='x';
+  },{passive:true});
+  rd.addEventListener('touchmove',e=>{if(lock==='x'||lock==='v')return;
+    const t=e.touches[0];dx=t.clientX-x0;const dy=t.clientY-y0;
+    if(!lock){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;lock=Math.abs(dx)>Math.abs(dy)*1.3?'h':'v';if(lock==='v')return;
+      if(!edge&&navMode!=='h'){lock='x';return}
+      if(!edge){const k=sel?chainList.indexOf(sel):-1,n=dx<0?chainList[k+1]:chainList[k-1];if(n){busy=true;st=flipStart(dx<0?1:-1,n,(y0-rd.getBoundingClientRect().top)/rd.clientHeight)}}}
+    e.preventDefault();
+    if(edge||!st)return;
+    st.dy=dy;curlSet(st,(st.dir>0?-dx:dx)/(st.W*1.6),dy);
+  },{passive:false});
+  rd.addEventListener('touchend',()=>{
+    if(lock!=='h'){lock=null;return}
+    lock=null;
+    if(edge){edge=false;if(dx>80)$('#back').click();return}
+    if(!st)return;
+    const v=Math.abs(dx)/Math.max(1,Date.now()-t0);
+    flipEnd(st,st.p>.3||(st.p>.06&&v>.5));st=null;
+  },{passive:true});
+}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+if(navigator.serviceWorker?.controller){let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!done){done=true;location.reload()}})}
+loadData();
+}
+</script>
+</body>
+</html>

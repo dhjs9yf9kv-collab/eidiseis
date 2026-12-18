@@ -1,0 +1,15 @@
+{
+  "name": "TheatroLand",
+  "short_name": "TheatroLand",
+  "description": "Νέα, κριτικές και οδηγός παραστάσεων από το theatroland.gr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f2f4",
+  "theme_color": "#f1f2f4",
+  "lang": "el",
+  "icons": [
+    { "src": "icon-192-1.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512-1.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
