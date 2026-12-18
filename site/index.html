@@ -54,9 +54,9 @@ a{color:inherit}
 .it.sel{background:var(--hov);box-shadow:inset 4px 0 var(--acc)}
 .it .m{font-size:12.5px;color:var(--mute);display:flex;gap:8px}
 .it .m b{color:var(--acc);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.it h3{margin:3px 0 0;font:600 17px/1.3 "Source Serif 4",Georgia,serif}
+.it h3{margin:3px 0 0;font-weight:600;font-family:var(--lf,"Noto Serif",Georgia,serif);font-size:var(--ls,17px);line-height:1.3}
 .it.read h3{color:var(--mute);font-weight:400}
-.it p{margin:5px 0 0;font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.it p{margin:5px 0 0;font-family:var(--lf2,inherit);font-size:calc(var(--ls,17px) - 3px);color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .it img{width:76px;height:76px;object-fit:cover;border-radius:8px;background:var(--line)}
 .it.read img{opacity:.55}
 #read{overflow-y:auto;overflow-x:hidden;height:100dvh;-webkit-overflow-scrolling:touch}
@@ -108,7 +108,7 @@ dialog::backdrop{background:#0009}
 #fflist label{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:18px;cursor:pointer}
 #fflist label:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 #fflist input{accent-color:var(--acc);width:18px;height:18px}
-.ffprev{margin:0;padding:12px;border-radius:10px;background:var(--hov);font-family:var(--rf);font-size:var(--rs);line-height:1.6}
+.ffprev{margin:0;padding:12px;border-radius:10px;background:var(--hov);line-height:1.6}
 #fontform .row{display:flex;justify-content:flex-end}
 .btn.aa{font-family:"Noto Serif",Georgia,serif;font-size:18px}
 #syncform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}#syncform p,#syncform ol{margin:0}#syncform .note{font-size:14px;color:var(--mute)}#syncform ol{padding-inline-start:20px}#syncform a{color:var(--acc)}#syncform label{display:grid;gap:6px;font-weight:600;font-size:15px}#tokin{height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg)}#syncform .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
@@ -157,7 +157,7 @@ dialog::backdrop{background:#0009}
   <section id="list">
     <div id="bar">
       <div class="row"><button class="btn" id="menu" aria-label="Πηγές">☰</button><h2 id="title">Όλα τα άρθρα</h2><button class="btn" id="favsrc" hidden aria-label="Αγαπημένο">♡</button><button class="btn ico" id="rmsrc" hidden aria-label="Αφαίρεση site" title="Αφαίρεση site">✕</button><button class="btn pri ico" id="refresh" aria-label="Ανανέωση" title="Ανανέωση">↻</button></div>
-      <div class="row"><input id="q" type="search" placeholder="Αναζήτηση" enterkeyhint="search"></div>
+      <div class="row"><input id="q" type="search" placeholder="Αναζήτηση" enterkeyhint="search"><button class="btn ico aa" data-aa="list" aria-label="Γραμματοσειρά λίστας" title="Γραμματοσειρά λίστας">Aa</button></div>
       <div class="row" style="justify-content:space-between"><label class="chk"><input type="checkbox" id="unread"> Μόνο αδιάβαστα</label><span id="status">Φόρτωση…</span></div>
     </div>
     <div id="items"></div>
@@ -197,7 +197,7 @@ dialog::backdrop{background:#0009}
 </dialog>
 <dialog id="fontdlg">
   <form id="fontform" method="dialog">
-    <h2>Κείμενο</h2>
+    <h2 id="fonttitle">Κείμενο</h2>
     <div class="szrow"><button type="button" class="btn ico" id="fsminus" aria-label="Μικρότερα">A−</button><span id="fsval"></span><button type="button" class="btn ico" id="fsplus" aria-label="Μεγαλύτερα">A+</button></div>
     <fieldset id="fflist"></fieldset>
     <p class="ffprev" id="ffprev">Η γρήγορη καφέ αλεπού πηδάει πάνω από τον τεμπέλη σκύλο.</p>
@@ -430,13 +430,21 @@ async function toggleSave(id){
 }
 /* Γραμματοσειρά και μέγεθος κειμένου άρθρων (για κάθε συσκευή χωριστά). */
 const FONTS=[['serif','Noto Serif','"Noto Serif",Georgia,serif'],['book','Literata','Literata,Georgia,serif'],['classic','Source Serif','"Source Serif 4","Noto Serif",Georgia,serif'],['sans','Noto Sans','"Noto Sans",system-ui,sans-serif'],['system','Του iPhone','-apple-system,system-ui,"Helvetica Neue",sans-serif']];
-let typo=Object.assign({f:'serif',s:19},ls.get('typo',{}));
-function applyTypo(){const f=FONTS.find(x=>x[0]===typo.f)||FONTS[0];document.documentElement.style.setProperty('--rf',f[2]);document.documentElement.style.setProperty('--rs',typo.s+'px');$('#fsval').textContent=typo.s+' px';ls.set('typo',typo)}
+let typo=Object.assign({f:'serif',s:19},ls.get('typo',{})),typoL=Object.assign({f:'serif',s:17},ls.get('typoL',{})),tmode='art';
+const fcss=k=>(FONTS.find(x=>x[0]===k)||FONTS[0])[2];
+function applyTypo(){const r=document.documentElement.style;
+  r.setProperty('--rf',fcss(typo.f));r.setProperty('--rs',typo.s+'px');
+  r.setProperty('--lf',fcss(typoL.f));r.setProperty('--ls',typoL.s+'px');r.setProperty('--lf2',typoL.f==='sans'||typoL.f==='system'?fcss(typoL.f):'inherit');
+  const t=tmode==='list'?typoL:typo;$('#fsval').textContent=t.s+' px';
+  $('#ffprev').style.fontFamily=fcss(t.f);$('#ffprev').style.fontSize=t.s+'px';
+  ls.set('typo',typo);ls.set('typoL',typoL)}
 $('#fflist').innerHTML='<legend style="font-weight:600;margin-bottom:6px">Γραμματοσειρά</legend>'+FONTS.map(([k,n,css])=>`<label style="font-family:${css.replace(/"/g,"'")}"><input type="radio" name="ff" value="${k}"> ${n}</label>`).join('');
-$('#fflist').addEventListener('change',e=>{typo.f=e.target.value;applyTypo()});
-$('#fsminus').addEventListener('click',()=>{typo.s=Math.max(14,typo.s-1);applyTypo()});
-$('#fsplus').addEventListener('click',()=>{typo.s=Math.min(30,typo.s+1);applyTypo()});
-function openTypo(){for(const r of document.querySelectorAll('#fflist input'))r.checked=r.value===typo.f;$('#fontdlg').showModal()}
+const tcur=()=>tmode==='list'?typoL:typo;
+$('#fflist').addEventListener('change',e=>{tcur().f=e.target.value;applyTypo()});
+$('#fsminus').addEventListener('click',()=>{const t=tcur();t.s=Math.max(tmode==='list'?13:14,t.s-1);applyTypo()});
+$('#fsplus').addEventListener('click',()=>{const t=tcur();t.s=Math.min(tmode==='list'?26:30,t.s+1);applyTypo()});
+function openTypo(mode){tmode=mode==='list'?'list':'art';$('#fonttitle').textContent=tmode==='list'?'Λίστα άρθρων':'Κείμενο άρθρου';
+  for(const r of document.querySelectorAll('#fflist input'))r.checked=r.value===tcur().f;applyTypo();$('#fontdlg').showModal()}
 applyTypo();
 function step(d){const L=chain.length?chainList:visible();const k=L.indexOf(sel);const n=L[k+d];if(!n)return;if(chain.length&&document.body.classList.contains('reading'))goTo(n,d);else openItem(n.id,false)}
 function closeReader(){document.body.classList.remove('reading')}
@@ -444,7 +452,7 @@ function closeReader(){document.body.classList.remove('reading')}
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-next],[data-prev],[data-s],.it[data-i],[data-tog],#back,#menu,#scrim,#prev,#next,[data-share],[data-save],[data-aa],#refresh');if(!t)return;
   if(t.dataset.save){toggleSave(t.dataset.save);return}
-  if(t.dataset.aa){openTypo();return}
+  if(t.dataset.aa){openTypo(t.dataset.aa);return}
   if(t.dataset.next){const n=IM.get(t.dataset.next);if(n)goTo(n,1)}
   else if(t.dataset.prev){const n=IM.get(t.dataset.prev);if(n)goTo(n,-1)}
   else if(t.dataset.tog){const g=t.dataset.tog;closed.has(g)?closed.delete(g):closed.add(g);ls.set('closed',[...closed]);renderSide()}
