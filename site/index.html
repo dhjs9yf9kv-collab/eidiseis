@@ -4,38 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ειδήσεις</title>
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#f1f2f4" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Ειδήσεις">
 <meta name="referrer" content="no-referrer">
-<link rel="apple-touch-icon" href="apple-touch-icon-2.png">
-<link rel="icon" href="icon-192-2.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-3.png">
+<link rel="icon" href="icon-192-3.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Literata:opsz,wght@7..72,400;7..72,600&family=Noto+Serif:wght@400;600&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f2ece8);--mute:light-dark(#6b6460,#a99f99);--line:light-dark(#e6e1de,#2c2420);--side:#111;--acc:#ff4a1c;--hov:light-dark(#fbf3f0,#1e1613);--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1115);--ink:light-dark(#111,#eef0f4);--mute:light-dark(#5f6672,#9aa3b0);--line:light-dark(#e3e6eb,#262a33);--side:light-dark(#f1f2f4,#1a1d23);--sink:light-dark(#1c1f24,#e6e8ec);--smute:light-dark(#6b7280,#9aa3b0);--shov:light-dark(#0000000d,#ffffff12);--acc:#1f6feb;--err:#d93025;--hov:light-dark(#eef4ff,#141c2b);--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
 button,input{font:inherit;color:inherit}
 a{color:inherit}
 #app{display:grid;grid-template-columns:260px minmax(0,400px) minmax(0,1fr);height:100dvh}
-#side{background:var(--side);color:#f2ece8;overflow-y:auto;padding:calc(var(--st) + 0px) 0 calc(24px + var(--sb)) var(--sl);overscroll-behavior:contain}
+#side{background:var(--side);color:var(--sink);border-inline-end:1px solid var(--line);overflow-y:auto;padding:calc(var(--st) + 0px) 0 calc(24px + var(--sb)) var(--sl);overscroll-behavior:contain}
 #brand{padding:24px 20px 14px}
 #brand h1{font:800 44px/1 "Sofia Sans Condensed",sans-serif;margin:0}
 #brand h1 span{color:var(--acc)}
-#brand p{margin:6px 0 0;font-size:13px;color:#a99f99}
+#brand p{margin:6px 0 0;font-size:13px;color:var(--smute)}
 .grp{margin-top:12px}
-.grp h2{font:700 15px/1 "Sofia Sans Condensed",sans-serif;color:#a99f99;margin:0;padding:12px 20px;display:flex;justify-content:space-between;cursor:pointer;user-select:none}
-.src{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;text-align:start;padding:8px 20px;min-height:44px;cursor:pointer;font-size:15px;color:#e8e0dc;text-decoration:none}
-.src:hover{background:#ffffff12}.src.on{background:var(--acc);color:#fff}
+.grp h2{font:700 15px/1 "Sofia Sans Condensed",sans-serif;color:var(--smute);margin:0;padding:12px 20px;display:flex;justify-content:space-between;cursor:pointer;user-select:none}
+.src{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;text-align:start;padding:8px 20px;min-height:44px;cursor:pointer;font-size:15px;color:var(--sink);text-decoration:none}
+.src:hover{background:var(--shov)}.src.on{background:var(--acc);color:#fff}
 .src .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .src .c{font-size:12px;opacity:.75}
-.src .dot{width:7px;height:7px;border-radius:50%;flex:none;background:#ffffff30}
-.src.ok .dot{background:#5fd38a}.src.bad .dot{background:#ff4a1c}.src.on .dot{background:#fff}
+.src .dot{width:7px;height:7px;border-radius:50%;flex:none;background:light-dark(#0000002a,#ffffff30)}
+.src.ok .dot{background:#5fd38a}.src.bad .dot{background:var(--err)}.src.on .dot{background:#fff}
 .grp.closed .src{display:none}
 #list{border-inline-end:1px solid var(--line);display:flex;flex-direction:column;height:100dvh}
 #bar{padding:calc(12px + var(--st)) 16px 12px;border-bottom:1px solid var(--line);display:grid;gap:10px;background:var(--bg)}
@@ -112,7 +112,7 @@ dialog::backdrop{background:#0009}
 #fontform .row{display:flex;justify-content:flex-end}
 .btn.aa{font-family:"Noto Serif",Georgia,serif;font-size:18px}
 #syncform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}#syncform p,#syncform ol{margin:0}#syncform .note{font-size:14px;color:var(--mute)}#syncform ol{padding-inline-start:20px}#syncform a{color:var(--acc)}#syncform label{display:grid;gap:6px;font-weight:600;font-size:15px}#tokin{height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg)}#syncform .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-#syncdot.on{background:#5fd38a}#syncdot.err{background:#ff4a1c}
+#syncdot.on{background:#5fd38a}#syncdot.err{background:var(--err)}
 #rmform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}#rmform p{margin:0}#rmform .note{font-size:14px;color:var(--mute)}#rmform .row{display:flex;gap:8px;justify-content:flex-end}
 #rmsrc[hidden],#favsrc[hidden]{display:none}
 #favsrc{font-size:22px;padding:0 12px;color:var(--acc)}
