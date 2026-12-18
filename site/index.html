@@ -114,7 +114,7 @@ dialog::backdrop{background:#0009}
 #syncform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}#syncform p,#syncform ol{margin:0}#syncform .note{font-size:14px;color:var(--mute)}#syncform ol{padding-inline-start:20px}#syncform a{color:var(--acc)}#syncform label{display:grid;gap:6px;font-weight:600;font-size:15px}#tokin{height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg)}#syncform .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #syncdot.on{background:#5fd38a}#syncdot.err{background:var(--err)}
 #rmform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}#rmform p{margin:0}#rmform .note{font-size:14px;color:var(--mute)}#rmform .row{display:flex;gap:8px;justify-content:flex-end}
-#rmsrc[hidden],#favsrc[hidden],#markall[hidden]{display:none}
+#rmsrc[hidden],#favsrc[hidden],#markall[hidden],#syncout[hidden],#syncnow[hidden]{display:none}
 .btn.sm{height:34px;font-size:14px;padding:0 12px}
 .btn.danger{color:var(--err)}
 #catform,#siteform{padding:22px;display:grid;gap:14px}
@@ -123,6 +123,7 @@ dialog::backdrop{background:#0009}
 #catlist{display:grid;gap:6px}.catrow,.catnew{display:flex;gap:8px}
 .catrow input,.catnew input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink)}
 .catrow .btn{width:auto;min-width:40px;padding:0 8px;justify-content:center}.catrow .btn:disabled{opacity:.3}.catrow .btn.sure{background:var(--err);border-color:var(--err);color:#fff}
+.gempty{margin:0;padding:0 20px 8px;font-size:13px;color:var(--smute)}
 #sitegrps,#addgrps{border:0;padding:0;margin:0;display:grid;gap:4px}#sitegrps legend,#addgrps legend{font-weight:600;font-size:15px;margin-bottom:4px}
 #sitegrps label,#addform #addgrps label{display:flex;align-items:center;gap:10px;font-weight:400;min-height:40px}
 #sitegrps input,#addgrps input{accent-color:var(--acc);width:18px;height:18px}
@@ -256,7 +257,8 @@ body.paper #art{max-width:760px;margin:0 auto}
     <ol class="note"><li><a id="tokenlink" target="_blank" rel="noopener">Φτιάξε το κλειδί εδώ ↗</a>: κάτω-κάτω πάτα <b>Generate token</b> και αντίγραψέ το.</li><li>Επικόλλησέ το εδώ και πάτα «Σύνδεση». Κάνε το ίδιο σε κάθε συσκευή (iPhone, Mac, iPad).</li></ol>
     <label>Κλειδί GitHub<input id="tokin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_…"></label>
     <p class="note" id="syncmsg"></p>
-    <div class="row"><button type="button" class="btn" id="syncout">Αποσύνδεση</button><button type="button" class="btn" id="syncclose">Κλείσιμο</button><button class="btn pri" id="syncgo">Σύνδεση</button></div>
+    <p class="note" id="syncinfo"></p>
+    <div class="row"><button type="button" class="btn" id="syncout">Αποσύνδεση</button><button type="button" class="btn" id="syncnow">Συγχρονισμός τώρα</button><button type="button" class="btn" id="syncclose">Κλείσιμο</button><button class="btn pri" id="syncgo">Σύνδεση</button></div>
   </form>
 </dialog>
 <dialog id="fontdlg">
@@ -335,7 +337,8 @@ function renderSide(){
   GL=new Map(groups());
   const top=`<button class="src${cur==='saved'?' on':''}" data-s="saved"><span class="dot" style="background:#f5c04a"></span><span class="n">★ Read Later</span><span class="c">${saved.size||''}</span></button><button class="src${cur==='favs'?' on':''}" data-s="favs"><span class="dot" style="background:var(--acc)"></span><span class="n">♥ Αγαπημένα</span><span class="c">${unreadOf(i=>isFav(i.s))||''}</span></button><button class="src${cur==='all'?' on':''}" data-s="all"><span class="dot"></span><span class="n">Όλα τα άρθρα</span><span class="c">${unreadOf(i=>gOf(SM[i.s])!=='blog')||''}</span></button>`;
   $('#srcs').innerHTML=top+[...GL.keys(),'_none'].map(g=>{
-    const ss=S.filter(s=>gOf(s)===g);if(!ss.length)return'';const t=gName(g);
+    const ss=S.filter(s=>gOf(s)===g);if(!ss.length&&(g in G||g==='_none'))return'';const t=gName(g);
+    if(!ss.length)return `<div class="grp"><h2><span>${esc(t)}</span><span></span></h2><p class="gempty">Κενή. Άνοιξε ένα site, πάτα το ⋯ και διάλεξε αυτή την κατηγορία.</p></div>`;
     const all=ss.some(s=>s.ok!==null)?`<button class="src${cur==='g-'+g?' on':''}" data-s="g-${esc(g)}"><span class="dot"></span><span class="n">Όλα: ${esc(t)}</span><span class="c">${unreadOf(i=>gOf(SM[i.s])===g)||''}</span></button>`:'';
     return `<div class="grp${closed.has(g)?' closed':''}"><h2 data-tog="${esc(g)}"><span>${esc(t)}</span><span>${closed.has(g)?'+':'−'}</span></h2>${all}`+
       ss.map(s=>s.ok===null?`<a class="src" href="${esc(s.url)}" target="_blank" rel="noopener"><span class="dot"></span><span class="n">${esc(s.name)} ↗</span></a>`
@@ -527,13 +530,14 @@ async function sync(){
     // Ρυθμίσεις εμφάνισης: κερδίζει η πιο πρόσφατη.
     let prefs={typo,typoL,paper,closed:[...closed],noside:document.body.classList.contains('noside'),unread:$('#unread').checked,at:prefsAt};
     const rp=remote.prefs;if(rp&&rp.at>prefsAt){prefs=rp;applyPrefs(rp)}
-    const out={items:[...saved.values()].sort((a,b)=>b.at-a.at),del,favs,cats,rd:[...rd],hidden:[...hidden],prefs};
+    const out={...remote,items:[...saved.values()].sort((a,b)=>b.at-a.at),del,favs,cats,rd:[...rd],hidden:[...hidden],prefs};
     if(hidChanged)applyHidden();
     if(JSON.stringify(out)!==before){const w=await ghApi('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{[GIST_FILE]:{content:JSON.stringify(out)}}})});if(!w.ok)throw new Error('HTTP '+w.status)}
+    ls.set('syncInfo',{at:Date.now(),gist:id,cats:GL.size,mv:Object.keys(cats.mv).length,saved:saved.size,err:''});
     syncDot('on');renderSide();renderList();if(SM[cur])$('#favsrc').textContent=isFav(cur)?'♥':'♡';
     for(const b of document.querySelectorAll('[data-save]')){const on=saved.has(b.dataset.save);b.classList.toggle('on',on);b.textContent=on?'★':'☆'}
     return true;
-  }catch(e){syncDot('err');throw e}finally{syncing=false}
+  }catch(e){syncDot('err');ls.set('syncInfo',{...ls.get('syncInfo',{}),err:String(e.message||e),errAt:Date.now()});throw e}finally{syncing=false}
 }
 function applyHidden(){S=S.filter(x=>!hidden.has(x.id));SM=Object.fromEntries(S.map(s=>[s.id,s]));items=items.filter(i=>SM[i.s]);IM=new Map(items.map(i=>[i.id,i]));for(const o of saved.values())if(!IM.has(o.id))IM.set(o.id,o);
   if(!SM[cur]&&/^s\d+$/.test(cur)){cur='all';history.replaceState(history.state,'','#all')}}
@@ -545,9 +549,13 @@ function applyPrefs(p){prefsAt=p.at;ls.set('prefsAt',prefsAt);
   if(typeof p.unread==='boolean'){$('#unread').checked=p.unread;ls.set('unreadOnly',p.unread)}}
 function syncSoon(ms=1500){clearTimeout(syncT);syncT=setTimeout(()=>sync().catch(()=>{}),ms)}
 $('#tokenlink').href='https://github.com/settings/tokens/new?scopes=gist&description='+encodeURIComponent('Ειδήσεις Read Later');
-$('#syncbtn').addEventListener('click',()=>{document.body.classList.remove('menu');$('#tokin').value='';$('#syncmsg').textContent=ghTok?'Συνδεδεμένο ✓ Όλα συγχρονίζονται.':'';$('#syncout').hidden=!ghTok;$('#syncdlg').showModal()});
+function syncInfo(){const s=ls.get('syncInfo',null);const tm=d=>new Date(d).toLocaleString('el-GR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  $('#syncinfo').textContent=!ghTok||!s?'':(s.at?`Τελευταίος συγχρονισμός: ${tm(s.at)} · αρχείο ${String(s.gist||'').slice(0,7)} · ${s.cats} κατηγορίες, ${s.mv} μετακινήσεις sites, ${s.saved} Read Later.`:'')+(s.err&&s.errAt>(s.at||0)?` Τελευταίο σφάλμα: ${s.err} (${tm(s.errAt)}).`:'');
+  $('#syncnow').hidden=!ghTok}
+$('#syncbtn').addEventListener('click',()=>{document.body.classList.remove('menu');$('#tokin').value='';$('#syncmsg').textContent=ghTok?'Συνδεδεμένο ✓ Όλα συγχρονίζονται.':'';$('#syncout').hidden=!ghTok;syncInfo();$('#syncdlg').showModal()});
+$('#syncnow').addEventListener('click',async()=>{$('#syncmsg').textContent='Συγχρονισμός…';try{await sync();$('#syncmsg').textContent='Συγχρονίστηκε ✓'}catch(e){$('#syncmsg').textContent='Δεν ολοκληρώθηκε ('+(e.message||e)+').'}syncInfo()});
 $('#syncclose').addEventListener('click',()=>$('#syncdlg').close());
-$('#syncout').addEventListener('click',()=>{ghTok='';gistId='';ls.set('ghToken','');ls.set('gistId','');syncDot('');$('#syncmsg').textContent='Αποσυνδέθηκε. Ό,τι έχεις μένει σε αυτή τη συσκευή.';$('#syncout').hidden=true});
+$('#syncout').addEventListener('click',()=>{$('#syncnow').hidden=true;$('#syncinfo').textContent='';ghTok='';gistId='';ls.set('ghToken','');ls.set('gistId','');syncDot('');$('#syncmsg').textContent='Αποσυνδέθηκε. Ό,τι έχεις μένει σε αυτή τη συσκευή.';$('#syncout').hidden=true});
 $('#syncform').addEventListener('submit',async e=>{e.preventDefault();const v=$('#tokin').value.trim();if(!v)return;
   $('#syncmsg').textContent='Σύνδεση…';const prev=ghTok;ghTok=v;
   try{const r=await ghApi('/user');if(!r.ok)throw new Error('auth');ls.set('ghToken',ghTok);await sync();$('#syncmsg').textContent='Συνδέθηκε ✓ Όλα συγχρονίστηκαν.';$('#syncout').hidden=false;$('#tokin').value='';setTimeout(()=>$('#syncdlg').close(),1500)}
@@ -660,7 +668,7 @@ $('#addform').addEventListener('submit',e=>{e.preventDefault();
 });
 $('#q').addEventListener('input',renderList);$('#unread').checked=ls.get('unreadOnly',false);$('#unread').addEventListener('change',()=>{ls.set('unreadOnly',$('#unread').checked);prefChanged();renderList()});
 document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='j')step(1);else if(e.key==='k')step(-1);else if(e.key==='Escape')closeReader()});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(Date.now()-updated>20*60e3)loadData();else if(ghTok)sync().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;navigator.serviceWorker?.getRegistration().then(r=>r?.update()).catch(()=>{});if(Date.now()-updated>20*60e3)loadData();else if(ghTok)sync().catch(()=>{})});
 /* Σύρσιμο: από την αριστερή άκρη = πίσω στη λίστα, αλλού αριστερά = επόμενο, δεξιά = προηγούμενο. */
 {
   let x0=0,y0=0,dx=0,lock=null,edge=false;
