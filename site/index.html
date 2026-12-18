@@ -14,7 +14,7 @@
 <link rel="icon" href="icon-192-2.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Literata:opsz,wght@7..72,400;7..72,600&family=Noto+Serif:wght@400;600&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f2ece8);--mute:light-dark(#6b6460,#a99f99);--line:light-dark(#e6e1de,#2c2420);--side:#111;--acc:#ff4a1c;--hov:light-dark(#fbf3f0,#1e1613);--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -84,7 +84,7 @@ a{color:inherit}
 .nc-arrow.down{animation-name:bobd}@keyframes bobd{50%{transform:translateY(4px)}}
 .nc-end{padding:40px 0;text-align:center;color:var(--mute)}
 #art .acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
-#art .body{font:19px/1.7 "Source Serif 4",Georgia,serif;overflow-wrap:break-word}
+#art .body{font-family:var(--rf,"Noto Serif",Georgia,serif);font-size:var(--rs,19px);line-height:1.7;overflow-wrap:break-word}
 #art .body p{margin:0 0 1.1em}#art .body a{color:var(--acc)}
 #art .body img{max-width:100%;height:auto;border-radius:8px;display:block;margin:1em 0}
 #art .body h1,#art .body h2,#art .body h3{font-family:"Sofia Sans Condensed",sans-serif;line-height:1.1}
@@ -101,7 +101,16 @@ a{color:inherit}
 .it .star{color:#e0a400}
 dialog{border:0;border-radius:16px;padding:0;width:min(440px,calc(100vw - 32px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
 dialog::backdrop{background:#0009}
-#addform,#rmform,#syncform{padding:22px;display:grid;gap:14px}
+#addform,#rmform,#syncform,#fontform{padding:22px;display:grid;gap:14px}
+#fontform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}
+.szrow{display:flex;align-items:center;justify-content:space-between;gap:12px}.szrow .btn{width:64px;font-size:18px}#fsval{font-weight:600}
+#fflist{border:0;padding:0;margin:0;display:grid;gap:6px}
+#fflist label{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:18px;cursor:pointer}
+#fflist label:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+#fflist input{accent-color:var(--acc);width:18px;height:18px}
+.ffprev{margin:0;padding:12px;border-radius:10px;background:var(--hov);font-family:var(--rf);font-size:var(--rs);line-height:1.6}
+#fontform .row{display:flex;justify-content:flex-end}
+.btn.aa{font-family:"Noto Serif",Georgia,serif;font-size:18px}
 #syncform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}#syncform p,#syncform ol{margin:0}#syncform .note{font-size:14px;color:var(--mute)}#syncform ol{padding-inline-start:20px}#syncform a{color:var(--acc)}#syncform label{display:grid;gap:6px;font-weight:600;font-size:15px}#tokin{height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg)}#syncform .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #syncdot.on{background:#5fd38a}#syncdot.err{background:#ff4a1c}
 #rmform h2{font:800 30px/1 "Sofia Sans Condensed",sans-serif;margin:0}#rmform p{margin:0}#rmform .note{font-size:14px;color:var(--mute)}#rmform .row{display:flex;gap:8px;justify-content:flex-end}
@@ -132,7 +141,6 @@ dialog::backdrop{background:#0009}
   body.menu #scrim{display:block;position:fixed;inset:0;background:#0008;z-index:6}
   #menu{display:inline-flex}
   #art h1{font-size:34px}
-  #art .body{font-size:18px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -185,6 +193,15 @@ dialog::backdrop{background:#0009}
     <label>Κλειδί GitHub<input id="tokin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_…"></label>
     <p class="note" id="syncmsg"></p>
     <div class="row"><button type="button" class="btn" id="syncout">Αποσύνδεση</button><button type="button" class="btn" id="syncclose">Κλείσιμο</button><button class="btn pri" id="syncgo">Σύνδεση</button></div>
+  </form>
+</dialog>
+<dialog id="fontdlg">
+  <form id="fontform" method="dialog">
+    <h2>Κείμενο</h2>
+    <div class="szrow"><button type="button" class="btn ico" id="fsminus" aria-label="Μικρότερα">A−</button><span id="fsval"></span><button type="button" class="btn ico" id="fsplus" aria-label="Μεγαλύτερα">A+</button></div>
+    <fieldset id="fflist"></fieldset>
+    <p class="ffprev" id="ffprev">Η γρήγορη καφέ αλεπού πηδάει πάνω από τον τεμπέλη σκύλο.</p>
+    <div class="row"><button class="btn pri">Τέλος</button></div>
   </form>
 </dialog>
 <script src="purify.min.js"></script>
@@ -279,7 +296,7 @@ function setCurrent(i){
 }
 function articleEl(i){
   const sec=document.createElement('article');sec.className='post';sec.dataset.i=i.id;
-  sec.innerHTML=`<div class="m"><b>${esc(sname(i))}</b> · ${i.d?esc(new Date(i.d).toLocaleString('el-GR',{dateStyle:'long',timeStyle:'short'})):''}</div><h1>${esc(i.t)}</h1>${okUrl(i.img)?`<img class="hero" src="${esc(i.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div class="acts">${okUrl(i.l)?`<a class="btn pri" href="${esc(i.l)}" target="_blank" rel="noopener">Άνοιγμα στο site ↗</a>`:''}<button class="btn save${saved.has(i.id)?' on':''}" data-save="${esc(i.id)}" aria-label="Read Later">${saved.has(i.id)?'★':'☆'}</button><button class="btn share" data-share="${esc(i.id)}">Κοινοποίηση</button></div><div class="body"><p style="color:var(--mute)">Φόρτωση…</p></div>`;
+  sec.innerHTML=`<div class="m"><b>${esc(sname(i))}</b> · ${i.d?esc(new Date(i.d).toLocaleString('el-GR',{dateStyle:'long',timeStyle:'short'})):''}</div><h1>${esc(i.t)}</h1>${okUrl(i.img)?`<img class="hero" src="${esc(i.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div class="acts">${okUrl(i.l)?`<a class="btn pri" href="${esc(i.l)}" target="_blank" rel="noopener">Άνοιγμα στο site ↗</a>`:''}<button class="btn save${saved.has(i.id)?' on':''}" data-save="${esc(i.id)}" aria-label="Read Later">${saved.has(i.id)?'★':'☆'}</button><button class="btn share" data-share="${esc(i.id)}">Κοινοποίηση</button><button class="btn ico aa" data-aa="1" aria-label="Γραμματοσειρά" title="Γραμματοσειρά">Aa</button></div><div class="body"><p style="color:var(--mute)">Φόρτωση…</p></div>`;
   (saved.get(i.id)?.html?Promise.resolve({[i.id]:saved.get(i.id)}):getContent(i.s)).then(m=>{
     const c=m[i.id];const b=sec.querySelector('.body');
     b.replaceChildren(c?.html?sanitize(c.html):document.createTextNode(i.x||''));
@@ -411,12 +428,23 @@ async function toggleSave(id){
   for(const b of document.querySelectorAll(`[data-save="${CSS.escape(id)}"]`)){const on=saved.has(id);b.classList.toggle('on',on);b.textContent=on?'★':'☆'}
   renderSide();if(cur==='saved')renderList();else{const el=document.querySelector(`.it[data-i="${CSS.escape(id)}"] .m`);if(el){el.querySelector('.star')?.remove();if(saved.has(id))el.insertAdjacentHTML('beforeend','<span class="star">★</span>')}}
 }
+/* Γραμματοσειρά και μέγεθος κειμένου άρθρων (για κάθε συσκευή χωριστά). */
+const FONTS=[['serif','Noto Serif','"Noto Serif",Georgia,serif'],['book','Literata','Literata,Georgia,serif'],['classic','Source Serif','"Source Serif 4","Noto Serif",Georgia,serif'],['sans','Noto Sans','"Noto Sans",system-ui,sans-serif'],['system','Του iPhone','-apple-system,system-ui,"Helvetica Neue",sans-serif']];
+let typo=Object.assign({f:'serif',s:19},ls.get('typo',{}));
+function applyTypo(){const f=FONTS.find(x=>x[0]===typo.f)||FONTS[0];document.documentElement.style.setProperty('--rf',f[2]);document.documentElement.style.setProperty('--rs',typo.s+'px');$('#fsval').textContent=typo.s+' px';ls.set('typo',typo)}
+$('#fflist').innerHTML='<legend style="font-weight:600;margin-bottom:6px">Γραμματοσειρά</legend>'+FONTS.map(([k,n,css])=>`<label style="font-family:${css.replace(/"/g,"'")}"><input type="radio" name="ff" value="${k}"> ${n}</label>`).join('');
+$('#fflist').addEventListener('change',e=>{typo.f=e.target.value;applyTypo()});
+$('#fsminus').addEventListener('click',()=>{typo.s=Math.max(14,typo.s-1);applyTypo()});
+$('#fsplus').addEventListener('click',()=>{typo.s=Math.min(30,typo.s+1);applyTypo()});
+function openTypo(){for(const r of document.querySelectorAll('#fflist input'))r.checked=r.value===typo.f;$('#fontdlg').showModal()}
+applyTypo();
 function step(d){const L=chain.length?chainList:visible();const k=L.indexOf(sel);const n=L[k+d];if(!n)return;if(chain.length&&document.body.classList.contains('reading'))goTo(n,d);else openItem(n.id,false)}
 function closeReader(){document.body.classList.remove('reading')}
 
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-next],[data-prev],[data-s],.it[data-i],[data-tog],#back,#menu,#scrim,#prev,#next,[data-share],[data-save],#refresh');if(!t)return;
+  const t=e.target.closest('[data-next],[data-prev],[data-s],.it[data-i],[data-tog],#back,#menu,#scrim,#prev,#next,[data-share],[data-save],[data-aa],#refresh');if(!t)return;
   if(t.dataset.save){toggleSave(t.dataset.save);return}
+  if(t.dataset.aa){openTypo();return}
   if(t.dataset.next){const n=IM.get(t.dataset.next);if(n)goTo(n,1)}
   else if(t.dataset.prev){const n=IM.get(t.dataset.prev);if(n)goTo(n,-1)}
   else if(t.dataset.tog){const g=t.dataset.tog;closed.has(g)?closed.delete(g):closed.add(g);ls.set('closed',[...closed]);renderSide()}
