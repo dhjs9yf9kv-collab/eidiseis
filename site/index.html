@@ -352,6 +352,9 @@ const content={};
 const sname=i=>SM[i.s]?.name||i.sn||'';
 const isFav=id=>!!favs[id]?.on;
 
+/* Άρθρα παλαιότερα από 48 ώρες μετράνε αυτόματα ως διαβασμένα (εκτός αν τα ξανάκανες αδιάβαστα).
+   Δεν μπαίνουν στον συγχρονισμό· κάθε συσκευή τα βγάζει μόνη της από την ημερομηνία. */
+function autoOld(){const lim=Date.now()-48*36e5;for(const i of items)if(i.d&&i.d<lim&&!(rd.get(i.id)<0))readSet.add(i.id)}
 async function loadData(user=true){
   const prevUpd=updated;
   $('#status').textContent='Φόρτωση…';
@@ -359,6 +362,7 @@ async function loadData(user=true){
     const r=await fetch('feeds.json',{cache:'no-cache'});const j=await r.json();
     S=j.sources.filter(s=>!hidden.has(s.id));SM=Object.fromEntries(S.map(s=>[s.id,s]));items=j.items.filter(i=>SM[i.s]);updated=j.updated;
     IM=new Map(items.map(i=>[i.id,i]));for(const o of saved.values())if(!IM.has(o.id))IM.set(o.id,o);for(const k in content)delete content[k];
+    autoOld();
     $('#status').textContent=(navigator.onLine?'Ενημέρωση ':'Εκτός σύνδεσης · ')+when(updated);
     if(navigator.onLine){setTimeout(saveOffline,1500);if(ghTok)sync().catch(()=>{})}
   }catch(e){$('#status').textContent='Εκτός σύνδεσης';}
@@ -657,7 +661,7 @@ async function sync(){
     // Διαβασμένα: για κάθε άρθρο κρατάμε την πιο πρόσφατη αλλαγή (διαβάστηκε / ξανάγινε αδιάβαστο).
     const before_rd=readSet.size,mr=new Map(remote.rd||[]);for(const[k,v]of rd){const c=mr.get(k);if(c===undefined||Math.abs(v)>Math.abs(c))mr.set(k,v)}
     rd=new Map([...mr].sort((a,b)=>Math.abs(a[1])-Math.abs(b[1])).slice(-5000));ls.set('rd',[...rd]);
-    const nrs=new Set([...rd].filter(x=>x[1]>0).map(x=>x[0]));const rdChanged=nrs.size!==before_rd||[...nrs].some(k=>!readSet.has(k));readSet=nrs;
+    const nrs=new Set([...rd].filter(x=>x[1]>0).map(x=>x[0]));const rdChanged=nrs.size!==before_rd||[...nrs].some(k=>!readSet.has(k));readSet=nrs;autoOld();
     // Αφαιρεμένα sites: ένωση.
     const hb=hidden.size;for(const h of remote.hidden||[])hidden.add(h);ls.set('hidden',[...hidden]);const hidChanged=hidden.size!==hb;
     // Ρυθμίσεις εμφάνισης: κερδίζει η πιο πρόσφατη.
