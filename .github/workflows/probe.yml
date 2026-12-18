@@ -5,17 +5,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -sL https://www.amla.europa.eu/news-media/news-articles_en -o /tmp/a
-          curl -sL https://www.eba.europa.eu/publications-and-media/press-releases -o /tmp/e
-          curl -sL https://www.eba.europa.eu/rss.xml -o /tmp/r
-          python3 - <<'P'
-          import re
-          for f in ['/tmp/a','/tmp/e']:
-            t=open(f).read();i=t.find('<main');t=t[i:]
-            print('=====',f)
-            for m in re.finditer(r'<a\s[^>]*href="([^"]+)"[^>]*>(.*?)</a>',t,re.S):
-              x=re.sub(r'<[^>]+>|\s+',' ',m.group(2)).strip()
-              if len(x)>20: print(m.group(1)[:120],'|',x[:120])
-            for d in re.findall(r'<time[^>]*>[^<]*|datetime="[^"]+"',t)[:5]: print('DATE',d)
-          t=open('/tmp/r').read(); i=t.find('<item>'); print(t[i:i+2500])
-          P
+          curl -sL "https://www.eba.europa.eu/news-press/news/rss.xml" | grep -oE '<title>[^<]*</title>|<pubDate>[^<]*' | head -6
+          curl -sL "https://news.google.com/rss/search?q=site:fatf-gafi.org&hl=en-US&gl=US&ceid=US:en" -o /tmp/g -w "%{http_code}\n"; grep -oE '<title>[^<]*</title>|<pubDate>[^<]*|<link>[^<]*' /tmp/g | head -15
+          curl -sL "https://www.bing.com/news/search?q=site%3afatf-gafi.org&format=rss" -o /tmp/b -w "%{http_code}\n"; grep -oE '<title>[^<]*</title>|<link>[^<]*' /tmp/b | head -8
