@@ -36,11 +36,11 @@ jobs:
         with:
           path: _site
       # Το GitHub σταματά τις προγραμματισμένες εργασίες αν ένα repository μείνει 60 μέρες χωρίς commit.
-      # Μία φορά τον μήνα γράφουμε ένα μικρό commit για να μη συμβεί αυτό.
+      # Αν το τελευταίο commit είναι πάνω από 25 ημερών, γράφουμε ένα μικρό commit για να μη συμβεί αυτό.
       - name: Διατήρηση ενεργού
         if: github.event_name == 'schedule'
         run: |
-          if [ "$(date -u +%d%H%M)" -lt "010030" ]; then
+          if [ $(( ($(date +%s) - $(git log -1 --format=%ct)) / 86400 )) -ge 25 ]; then
             date -u > .keepalive
             git config user.name "github-actions[bot]"
             git config user.email "41898283+github-actions[bot]@users.noreply.github.com"

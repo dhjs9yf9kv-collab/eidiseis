@@ -57,7 +57,8 @@ if (!feed && (group === 'blog' || !pageOk)) {
   process.exit(0);
 }
 
-const id = 's' + (Math.max(-1, ...sources.map((s) => +s.id.slice(1) || 0)) + 1);
+// Νέο id που δεν έχει ξαναδοθεί ποτέ: οι συσκευές θυμούνται τα ids των sites που αφαιρέθηκαν και θα έκρυβαν ένα νέο site με παλιό id.
+const id = 's' + Math.max(Math.floor(Date.now() / 1000), ...sources.map((s) => (+s.id.slice(1) || 0) + 1));
 const entry = { name, url: site, group, feeds: feedUrl ? [feedUrl] : [], id };
 // μπαίνει στο τέλος της ομάδας του, πριν από τους απλούς συνδέσμους
 const at = sources.findLastIndex((s) => s.group === group);
