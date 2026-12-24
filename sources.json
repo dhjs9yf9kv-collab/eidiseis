@@ -154,15 +154,6 @@
   "id": "s17"
  },
  {
-  "name": "TheatroLand",
-  "url": "https://theatroland.gr/",
-  "group": "mag",
-  "feeds": [
-   "https://theatroland.gr/feed/"
-  ],
-  "id": "s68"
- },
- {
   "name": "Кроткая",
   "url": "https://krotkaya.wordpress.com/",
   "group": "blog",
