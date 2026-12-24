@@ -66,7 +66,16 @@ a{color:inherit}
 .it img{width:76px;height:76px;object-fit:cover;border-radius:8px;background:var(--line)}
 .it.read img{opacity:.55}
 #read{overflow-y:auto;overflow-x:hidden;height:100dvh;-webkit-overflow-scrolling:touch}
-#rbar{display:none}
+/* Μπάρα άρθρου: πίσω αριστερά, εργαλεία και βελάκια δεξιά. Φαίνεται όποτε υπάρχει ανοιχτό άρθρο. */
+#rbar{display:none;position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:calc(6px + var(--st)) calc(12px + var(--sr)) 6px calc(12px + var(--sl));gap:8px;justify-content:space-between}
+body.hasart #rbar{display:flex}
+#rtools{display:flex;gap:8px;margin-inline-start:auto}
+#rtools .btn{flex:0 1 44px;width:44px;padding:0;justify-content:center}
+#rtools svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#listen .stop,#listen.on .play,#bshare .ok,#bshare.done .share{display:none}#listen.on .stop,#bshare.done .ok{display:block}
+#listen.on{background:var(--acc);border-color:var(--acc);color:#fff}
+@media(min-width:1001px){body:not(.paper) #back{display:none}}
+@media(max-width:520px){#rbar #back{flex:0 1 44px;padding:0;justify-content:center;font-size:22px}#back span{display:none}#rtools{gap:6px;flex:0 1 auto}}
 :is(#art,.flipart){max-width:720px;margin:0 auto;padding:48px 32px calc(80px + var(--sb))}
 :is(#art,.flipart) .m{font-size:14px;color:var(--mute);margin-bottom:12px}
 :is(#art,.flipart) .m b{color:var(--acc)}
@@ -89,7 +98,6 @@ a{color:inherit}
 .prevcard .nc-trig{margin:0 0 auto}
 .nc-arrow.down{animation-name:bobd}@keyframes bobd{50%{transform:translateY(4px)}}
 .nc-end{padding:40px 0;text-align:center;color:var(--mute)}
-:is(#art,.flipart) .acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
 :is(#art,.flipart) .body{font-family:var(--rf,"Noto Serif",Georgia,serif);font-size:var(--rs,19px);line-height:1.7;overflow-wrap:break-word}
 :is(#art,.flipart) .body p{margin:0 0 1.1em}:is(#art,.flipart) .body a{color:var(--acc)}
 :is(#art,.flipart) .body img{max-width:100%;height:auto;border-radius:8px;display:block;margin:1em 0}
@@ -102,7 +110,7 @@ a{color:inherit}
 .empty .big{font:800 120px/.9 "Sofia Sans Condensed",sans-serif;color:var(--acc);margin:0 0 10px}
 #menu,#scrim{display:none}
 #addsrc{margin-top:4px}
-.btn.save{font-size:22px;padding:0 12px;color:#e0a400}
+.btn.save{font-size:22px;color:#e0a400}
 .btn.save.on{border-color:#f5c04a;background:color-mix(in srgb,#f5c04a 18%,var(--bg))}
 .it .star{color:#e0a400}
 dialog{border:0;border-radius:16px;padding:0;width:min(440px,calc(100vw - 32px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
@@ -160,7 +168,6 @@ dialog::backdrop{background:#0009}
   #app{grid-template-columns:240px minmax(0,1fr)}
   #read{position:fixed;inset:0;background:var(--bg);z-index:5;transform:translateX(100%);transition:transform .25s ease;visibility:hidden}
   body.reading #read{transform:none;visibility:visible}
-  #rbar{display:flex;position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:calc(6px + var(--st)) calc(12px + var(--sr)) 6px calc(12px + var(--sl));gap:8px;justify-content:space-between}
   :is(#art,.flipart){padding:22px calc(20px + var(--sr)) calc(60px + var(--sb)) calc(20px + var(--sl))}
 }
 @media(max-width:700px){
@@ -180,7 +187,6 @@ dialog::backdrop{background:#0009}
 body.paper #list{border:0}
 body.paper #read{position:fixed;inset:0;background:var(--bg);z-index:5;transform:translateX(100%);transition:transform .25s ease;visibility:hidden}
 body.paper.reading #read{transform:none;visibility:visible}
-body.paper #rbar{display:flex;position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:calc(6px + var(--st)) calc(12px + var(--sr)) 6px calc(12px + var(--sl));gap:8px;justify-content:space-between}
 body.paper :is(#art,.flipart){max-width:760px;margin:0 auto}
 .np{max-width:1200px;margin:0 auto;padding:6px calc(20px + var(--sr)) 48px calc(20px + var(--sl))}
 .np-mast{text-align:center;border-bottom:4px double var(--ink);padding:6px 0 10px;margin-bottom:20px}
@@ -236,7 +242,7 @@ body.paper :is(#art,.flipart){max-width:760px;margin:0 auto}
     </div>
     <div id="items"></div>
   </section>
-  <main id="read"><div id="rbar"><button class="btn" id="back">‹ Πίσω</button><span style="display:flex;gap:8px"><button class="btn" id="prev" aria-label="Προηγούμενο">↑</button><button class="btn" id="next" aria-label="Επόμενο">↓</button></span></div><div id="art"></div></main>
+  <main id="read"><div id="rbar"><button class="btn" id="back" aria-label="Πίσω">‹<span>&nbsp;Πίσω</span></button><div id="rtools"><button class="btn save" id="bsave" data-save="" aria-label="Read Later" title="Read Later">☆</button><button class="btn" id="bshare" data-share="" aria-label="Κοινοποίηση" title="Κοινοποίηση"><svg class="share" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5 12 3l4 3.5M8 10H6v11h12V10h-2"/></svg><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><button class="btn" id="listen" aria-label="Ακρόαση" title="Ακρόαση"><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><svg class="stop" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button><button class="btn aa" data-aa="1" aria-label="Γραμματοσειρά" title="Γραμματοσειρά">Aa</button><button class="btn" id="prev" aria-label="Προηγούμενο">↑</button><button class="btn" id="next" aria-label="Επόμενο">↓</button></div></div><div id="art"></div></main>
 </div>
 <dialog id="adddlg">
   <form id="addform">
@@ -472,7 +478,7 @@ function renderPaper(it){
 $('#paperbtn').addEventListener('click',()=>{paper=!paper;ls.set('paper',paper);prefChanged();document.body.classList.toggle('paper',paper);$('#paperbtn').classList.toggle('on',paper);if(!paper&&!sel)welcome();closeReader();renderList();$('#list').scrollTop=0});
 $('#paperbtn').classList.toggle('on',paper);
 function renderAll(){renderSide();renderList();if(!sel)welcome()}
-function welcome(){if(narrow())return;$('#art').innerHTML=`<div class="empty"><div class="big">${S.filter(s=>s.ok).length}</div><h2>πηγές από τους σελιδοδείκτες σου, σε μία ροή</h2><p>Τα άρθρα ανανεώνονται αυτόματα κάθε 30 λεπτά. Διάλεξε ένα από τη λίστα.</p><p style="font-size:14px">Στο πληκτρολόγιο: <b>j</b>/<b>k</b> επόμενο/προηγούμενο άρθρο.</p></div>`}
+function welcome(){barFor(null);if(narrow())return;$('#art').innerHTML=`<div class="empty"><div class="big">${S.filter(s=>s.ok).length}</div><h2>πηγές από τους σελιδοδείκτες σου, σε μία ροή</h2><p>Τα άρθρα ανανεώνονται αυτόματα κάθε 30 λεπτά. Διάλεξε ένα από τη λίστα.</p><p style="font-size:14px">Στο πληκτρολόγιο: <b>j</b>/<b>k</b> επόμενο/προηγούμενο άρθρο.</p></div>`}
 
 async function getContent(sid){
   if(!content[sid])content[sid]=fetch('content/'+sid+'.json').then(r=>r.json()).catch(()=>({}));
@@ -488,15 +494,51 @@ function markRead(id){if(readSet.has(id))return;readSet.add(id);rd.set(id,Date.n
   // Ίδιο θέμα σε άλλα sites (με το άνοιγμα ή με το scroll): σημειώνονται κι αυτά ως διαβασμένα.
   const k=IM.get(id)?.k;if(k)for(const o of items)if(o.k===k&&!readSet.has(o.id))markRead(o.id);for(const el of document.querySelectorAll(`#items [data-i="${CSS.escape(id)}"]`))el.classList.add('read')}
 let saveT,sideT;function saveRead(){clearTimeout(saveT);saveT=setTimeout(()=>{if(rd.size>5000)rd=new Map([...rd].sort((a,b)=>Math.abs(a[1])-Math.abs(b[1])).slice(-5000));ls.set('rd',[...rd]);syncSoon(8000)},400);clearTimeout(sideT);sideT=setTimeout(renderSide,600)}
+function barFor(i){
+  document.body.classList.toggle('hasart',!!i);if(tts.id!==i?.id)ttsReset();if(!i)return;
+  const b=$('#bsave'),on=saved.has(i.id);b.dataset.save=i.id;b.classList.toggle('on',on);b.textContent=on?'★':'☆';
+  $('#bshare').dataset.share=i.id;$('#bshare').classList.remove('done')}
+/* Ακρόαση: το άρθρο διαβάζεται πρόταση-πρόταση με τη φωνή της συσκευής. Στην παύση κρατιέται η θέση
+   (το speechSynthesis.pause δεν είναι αξιόπιστο σε όλους τους browsers) και το επόμενο πάτημα συνεχίζει από εκεί. */
+const tts={id:null,q:[],k:0,on:false,run:0,lock:null};
+if(!('speechSynthesis' in window))$('#listen').hidden=true;
+function ttsSplit(t){const out=[];
+  for(let x of t.replace(/([.!;?…·]["»”’)]*)\s+/g,'$1\n').split('\n')){
+    x=x.trim();while(x.length>220){const c=x.lastIndexOf(' ',220),n=c>0?c:220;out.push(x.slice(0,n));x=x.slice(n).trim()}
+    if(/[\p{L}\p{N}]/u.test(x))out.push(x)}
+  return out}
+const ttsLang=t=>(t.match(/[Ͱ-Ͽἀ-῿]/g)||[]).length*2>(t.match(/\p{L}/gu)||[]).length?'el-GR':'en-US';
+function ttsUI(){const b=$('#listen');b.classList.toggle('on',tts.on);b.title=tts.on?'Παύση':tts.k?'Συνέχεια ακρόασης':'Ακρόαση';b.setAttribute('aria-label',b.title)}
+function ttsPause(){tts.run++;if(tts.on)speechSynthesis.cancel();tts.on=false;tts.lock?.release().catch(()=>{});tts.lock=null;ttsUI()}
+function ttsReset(){ttsPause();Object.assign(tts,{id:null,q:[],k:0});ttsUI()}
+function ttsNext(run){
+  if(run!==tts.run)return;
+  if(tts.k>=tts.q.length){if(tts.ready)ttsReset();else tts.wait=()=>ttsNext(run);return}
+  const u=tts.u=new SpeechSynthesisUtterance(tts.q[tts.k]);u.lang=tts.lang;
+  const v=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').slice(0,2)===tts.lang.slice(0,2));
+  if(v.length)u.voice=v.find(x=>x.default)||v.find(x=>x.lang.replace('_','-')===tts.lang&&x.localService)||v[0];
+  u.onend=()=>{if(run===tts.run){tts.k++;ttsNext(run)}};u.onerror=()=>{if(run===tts.run)ttsPause()};
+  speechSynthesis.speak(u)}
+function ttsToggle(){
+  if(tts.on)return ttsPause();
+  const i=sel;if(!i)return;
+  if(tts.id!==i.id){
+    const el=document.querySelector('#art article');
+    Object.assign(tts,{id:i.id,q:ttsSplit(i.t),k:0,ready:false,wait:null,lang:ttsLang(i.t)});
+    el?.ready.catch(()=>{}).then(()=>{if(tts.id!==i.id)return;tts.q.push(...ttsSplit(el.querySelector('.body').innerText));tts.ready=true;const w=tts.wait;tts.wait=null;w?.()})}
+  speechSynthesis.cancel();tts.on=true;const run=++tts.run;ttsUI();ttsNext(run);
+  // η οθόνη μένει ανοιχτή όσο διαβάζει, γιατί στο iPhone το κλείδωμα σταματά τη φωνή
+  navigator.wakeLock?.request('screen').then(l=>{if(run===tts.run&&tts.on)tts.lock=l;else l.release()}).catch(()=>{})}
+addEventListener('pagehide',()=>{if(tts.on)ttsPause()});
 function setCurrent(i){
-  if(sel===i)return;sel=i;markRead(i.id);
+  if(sel===i)return;sel=i;markRead(i.id);barFor(i);
   for(const el of document.querySelectorAll('.it.sel'))el.classList.remove('sel');
   const el=document.querySelector(`.it[data-i="${CSS.escape(i.id)}"]`);if(el){el.classList.add('sel');if(!narrow())el.scrollIntoView({block:'nearest'})}
 }
 function articleEl(i){
   const sec=document.createElement('article');sec.className='post';sec.dataset.i=i.id;
-  sec.innerHTML=`<div class="m"><b>${esc(sname(i))}</b> · ${i.d?esc(new Date(i.d).toLocaleString('el-GR',{dateStyle:'long',timeStyle:'short'})):''}</div><h1>${esc(i.t)}</h1>${okUrl(i.img)?`<img class="hero" src="${esc(i.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div class="acts"><button class="btn save${saved.has(i.id)?' on':''}" data-save="${esc(i.id)}" aria-label="Read Later">${saved.has(i.id)?'★':'☆'}</button><button class="btn share" data-share="${esc(i.id)}">Κοινοποίηση</button><button class="btn ico aa" data-aa="1" aria-label="Γραμματοσειρά" title="Γραμματοσειρά">Aa</button></div><div class="body"><p style="color:var(--mute)">Φόρτωση…</p></div>${okUrl(i.l)?`<div class="endacts"><a class="btn pri" href="${esc(i.l)}" target="_blank" rel="noopener">Άνοιγμα στο site ↗</a></div>`:''}`;
-  (saved.get(i.id)?.html?Promise.resolve({[i.id]:saved.get(i.id)}):getContent(i.s)).then(m=>{
+  sec.innerHTML=`<div class="m"><b>${esc(sname(i))}</b> · ${i.d?esc(new Date(i.d).toLocaleString('el-GR',{dateStyle:'long',timeStyle:'short'})):''}</div><h1>${esc(i.t)}</h1>${okUrl(i.img)?`<img class="hero" src="${esc(i.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div class="body"><p style="color:var(--mute)">Φόρτωση…</p></div>${okUrl(i.l)?`<div class="endacts"><a class="btn pri" href="${esc(i.l)}" target="_blank" rel="noopener">Άνοιγμα στο site ↗</a></div>`:''}`;
+  sec.ready=(saved.get(i.id)?.html?Promise.resolve({[i.id]:saved.get(i.id)}):getContent(i.s)).then(m=>{
     const c=m[i.id];const b=sec.querySelector('.body');
     b.replaceChildren(c?.html?sanitize(c.html):document.createTextNode(i.x||''));
     const hero=sec.querySelector('.hero');if(hero&&b.querySelector('img'))hero.remove();
@@ -734,10 +776,10 @@ function openTypo(mode){tmode=mode==='list'?'list':'art';$('#fonttitle').textCon
   for(const r of document.querySelectorAll('#fflist input'))r.checked=r.value===tcur().f;applyTypo();$('#fontdlg').showModal()}
 applyTypo();
 function step(d){const L=chain.length?chainList:visible();const k=L.indexOf(sel);const n=L[k+d];if(!n)return;if(chain.length&&document.body.classList.contains('reading'))goTo(n,d);else openItem(n.id,false)}
-function closeReader(){document.body.classList.remove('reading')}
+function closeReader(){if(narrow())ttsReset();document.body.classList.remove('reading')}
 
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-next],[data-prev],[data-s],.it[data-i],.pc[data-i],[data-tog],#back,#menu,#scrim,#prev,#next,[data-share],[data-save],[data-aa],#refresh');if(!t)return;
+  const t=e.target.closest('[data-next],[data-prev],[data-s],.it[data-i],.pc[data-i],[data-tog],#back,#menu,#scrim,#prev,#next,#listen,[data-share],[data-save],[data-aa],#refresh');if(!t)return;
   if(t.dataset.save){toggleSave(t.dataset.save);return}
   if(t.dataset.aa){openTypo(t.dataset.aa);return}
   if(t.dataset.next){const n=IM.get(t.dataset.next);if(n)goTo(n,1)}
@@ -749,7 +791,8 @@ document.addEventListener('click',e=>{
   else if(t.id==='menu'){if(matchMedia('(max-width:700px)').matches)document.body.classList.add('menu');else{const n=document.body.classList.toggle('noside');ls.set('noside',n);prefChanged()}}
   else if(t.id==='scrim')document.body.classList.remove('menu');
   else if(t.id==='prev')step(-1);else if(t.id==='next')step(1);
-  else if(t.dataset.share){const it=IM.get(t.dataset.share);if(!it)return;const d={title:it.t,url:it.l};if(navigator.share)navigator.share(d).catch(()=>{});else navigator.clipboard?.writeText(it.l).then(()=>{t.textContent='Αντιγράφηκε'})}
+  else if(t.id==='listen')ttsToggle();
+  else if(t.dataset.share){const it=IM.get(t.dataset.share);if(!it)return;const d={title:it.t,url:it.l};if(navigator.share)navigator.share(d).catch(()=>{});else navigator.clipboard?.writeText(it.l).then(()=>{t.classList.add('done');setTimeout(()=>t.classList.remove('done'),1500)})}
   else if(t.id==='refresh'){document.body.classList.remove('menu');loadData()}
 });
 addEventListener('popstate',()=>closeReader());
